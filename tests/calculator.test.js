@@ -170,4 +170,45 @@ function closeTo(actual, expected, epsilon = 1e-9) {
   assert.equal(result.courtFee, 129);
 }
 
+{
+  const input = {
+    maleCount: 10, courtDuration: 6, ball1Price: 10, ball1Count: 5,
+    couponEnabled: true, couponMale: 5, couponRate: 10,
+  };
+  const result = calculate(input);
+  closeTo(result.total, 190);
+  closeTo(result.maleShare, 20);
+  closeTo(result.maleDiscount, 18);
+  closeTo(result.activityFee, 10);
+
+  const off = calculate({ ...input, couponEnabled: false });
+  closeTo(off.maleShare, 19);
+  closeTo(off.activityFee, 0);
+}
+
+for (const couponRate of [10, 20, 30, 40, 50]) {
+  for (const [men, women] of [[0, 0], [1, 1], [4, 2]]) {
+    const r = calculate({
+      maleCount: 4, femaleCount: 2, courtDuration: 3.5, ball1Count: 5, ball1Price: 12,
+      couponEnabled: true, couponMale: men, couponFemale: women, couponRate,
+    });
+    closeTo(r.maleShare - r.femaleShare, 3.5);
+    closeTo(r.femaleDiscount, (r.maleShare - 3.5) * (1 - couponRate / 100));
+    closeTo(r.maleDiscount, r.maleShare * (1 - couponRate / 100));
+    closeTo((4 - men) * r.maleShare + men * r.maleDiscount
+      + (2 - women) * r.femaleShare + women * r.femaleDiscount, 142);
+    closeTo(4 * r.maleShare + 2 * r.femaleShare, 142 + r.activityFee);
+  }
+}
+
+{
+  const r = calculate({
+    femaleCount: 2, courtDuration: 3, couponEnabled: true,
+    couponFemale: 5, couponMale: 3, couponRate: 50,
+  });
+  assert.equal(r.maleDiscount, null);
+  closeTo(r.femaleShare, 70);
+  closeTo(r.femaleDiscount, 35);
+}
+
 console.log("All calculator tests passed.");
