@@ -206,86 +206,65 @@
       line-height: 1.35;
     }
 
-    .wheel-control {
-      --wheel-row-height: 32px;
-      position: relative;
-      width: 100%;
-      height: 114px;
-      overflow: hidden;
-      background: var(--field);
+    .wheel-viewport {
+      display: grid;
+      height: 44px;
+      place-items: center;
       border: 1px solid #bdbdbd;
       border-radius: 6px;
-      transition: border-color 120ms ease, box-shadow 120ms ease;
-    }
-
-    .wheel-control::before {
-      position: absolute;
-      z-index: 0;
-      top: calc(50% - (var(--wheel-row-height) / 2));
-      right: 0;
-      left: 0;
-      height: var(--wheel-row-height);
-      background: #f1f1f1;
-      content: "";
-      pointer-events: none;
-    }
-
-    .wheel-control:focus-within {
-      border-color: var(--ink);
-      box-shadow: 0 0 0 1px var(--ink);
-    }
-
-    .wheel-viewport {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      padding-block: 40px;
-      overflow-x: hidden;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      outline: 0;
-      scroll-snap-type: y mandatory;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .wheel-viewport::-webkit-scrollbar {
-      display: none;
-    }
-
-    .wheel-viewport:focus-visible {
-      box-shadow: inset 0 0 0 2px var(--ink);
-    }
-
-    .wheel-option {
-      display: flex;
-      width: 100%;
-      height: var(--wheel-row-height);
-      align-items: center;
-      justify-content: center;
-      color: #a5a5a5;
-      font-size: 20px;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-      scroll-snap-align: center;
-      scroll-snap-stop: always;
-      transition: color 100ms ease, font-size 100ms ease;
-      user-select: none;
-    }
-
-    .wheel-option.is-selected {
-      color: var(--ink);
-      font-size: 26px;
+      font-size: 19px;
       font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      cursor: ns-resize;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .wheel-control[data-wheel-toggle-half="true"] .wheel-option.is-selected {
-      cursor: pointer;
+    #wheelPopup, #wheelBubble {
+      position: fixed;
+      z-index: 2;
+      text-align: center;
+      pointer-events: none;
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 3px 16px #0002;
     }
 
-    .ball-price-field .input-shell {
-      margin-top: 35px;
+    #wheelPopup {
+      background: white;
+      border: 1px solid #bdbdbd;
+      overflow: hidden;
+    }
+
+    #wheelPopup div {
+      height: 32px;
+      line-height: 32px;
+      font-size: 18px;
+      color: #777;
+    }
+
+    #wheelPopup div:nth-child(3) {
+      color: var(--ink);
+      background: #eee;
+      font-weight: 600;
+      font-size: 22px;
+    }
+
+    #wheelPopup div:first-child, #wheelPopup div:last-child {
+      color: #aaa;
+      font-size: 16px;
+    }
+
+    #wheelBubble {
+      width: 64px;
+      line-height: 36px;
+      background: var(--ink);
+      color: white;
+      font-size: 20px;
+      font-weight: 600;
     }
 
     [hidden] {
@@ -385,7 +364,7 @@
     }
 
     #couponToggle {
-      margin: 4px 0 0 -10px;
+      margin: -8px 0 0 auto;
     }
 
     #couponToggle[aria-expanded="true"] {
@@ -393,7 +372,9 @@
     }
 
     #couponPanel {
-      margin-top: 6px;
+      padding: 2px 0 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--line);
     }
 
     .share-item + .share-item {
@@ -560,6 +541,37 @@
 </head>
 <body>
   <main class="app" data-screen-label="羽毛球费用计算器">
+    <button class="copy-button" id="couponToggle" type="button" aria-label="优惠券设置" aria-expanded="false" aria-controls="couponPanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/>
+        <circle cx="9.5" cy="7" r="2.5"/>
+        <circle cx="14.5" cy="17" r="2.5"/>
+      </svg>
+    </button>
+    <section class="field-grid field-grid--three" id="couponPanel" aria-label="优惠券设置" hidden>
+      <div class="field">
+        <span id="couponMaleLabel">优惠男性数量</span>
+        <div class="wheel-control" data-wheel-control data-wheel-target="couponMale" data-limit="maleCount">
+          <div class="wheel-viewport" id="couponMaleWheel" role="spinbutton" tabindex="0" aria-labelledby="couponMaleLabel"></div>
+          <input form="calculatorForm" id="couponMale" name="couponMale" type="hidden" value="0">
+        </div>
+      </div>
+      <div class="field">
+        <span id="couponFemaleLabel">优惠女性数量</span>
+        <div class="wheel-control" data-wheel-control data-wheel-target="couponFemale" data-limit="femaleCount">
+          <div class="wheel-viewport" id="couponFemaleWheel" role="spinbutton" tabindex="0" aria-labelledby="couponFemaleLabel"></div>
+          <input form="calculatorForm" id="couponFemale" name="couponFemale" type="hidden" value="0">
+        </div>
+      </div>
+      <div class="field">
+        <span id="couponRateLabel">返还额度</span>
+        <div class="wheel-control" data-wheel-control data-wheel-target="couponRate" data-wheel-min="10" data-wheel-max="50" data-wheel-step-size="10" data-unit="%">
+          <div class="wheel-viewport" id="couponRateWheel" role="spinbutton" tabindex="0" aria-labelledby="couponRateLabel"></div>
+          <input form="calculatorForm" id="couponRate" name="couponRate" type="hidden" value="10">
+        </div>
+      </div>
+    </section>
+
     <form id="calculatorForm" novalidate>
       <div class="field-grid field-grid--three">
         <div class="field">
@@ -653,36 +665,10 @@
       <span class="visually-hidden" id="formStatus" role="status" aria-live="polite"></span>
     </section>
 
-    <button class="copy-button" id="couponToggle" type="button" aria-label="优惠券设置" aria-expanded="false" aria-controls="couponPanel">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/>
-        <circle cx="9.5" cy="7" r="2.5"/>
-        <circle cx="14.5" cy="17" r="2.5"/>
-      </svg>
-    </button>
-    <section class="field-grid field-grid--three" id="couponPanel" aria-label="优惠券设置" hidden>
-      <div class="field">
-        <span id="couponMaleLabel">男性数量</span>
-        <div class="wheel-control" data-wheel-control data-wheel-target="couponMale" data-limit="maleCount">
-          <div class="wheel-viewport" id="couponMaleWheel" role="spinbutton" tabindex="0" aria-labelledby="couponMaleLabel"></div>
-          <input form="calculatorForm" id="couponMale" name="couponMale" type="hidden" value="0">
-        </div>
-      </div>
-      <div class="field">
-        <span id="couponFemaleLabel">女性数量</span>
-        <div class="wheel-control" data-wheel-control data-wheel-target="couponFemale" data-limit="femaleCount">
-          <div class="wheel-viewport" id="couponFemaleWheel" role="spinbutton" tabindex="0" aria-labelledby="couponFemaleLabel"></div>
-          <input form="calculatorForm" id="couponFemale" name="couponFemale" type="hidden" value="0">
-        </div>
-      </div>
-      <div class="field">
-        <span id="couponRateLabel">返还额度</span>
-        <div class="wheel-control" data-wheel-control data-wheel-target="couponRate" data-wheel-min="10" data-wheel-max="50" data-wheel-step-size="10" data-unit="%">
-          <div class="wheel-viewport" id="couponRateWheel" role="spinbutton" tabindex="0" aria-labelledby="couponRateLabel"></div>
-          <input form="calculatorForm" id="couponRate" name="couponRate" type="hidden" value="10">
-        </div>
-      </div>
-    </section>
+    <div id="wheelPopup" aria-hidden="true" hidden>
+      <div></div><div></div><div></div><div></div><div></div>
+    </div>
+    <div id="wheelBubble" aria-hidden="true" hidden></div>
   </main>
 
   <script>
@@ -790,7 +776,9 @@
       const inputs = Array.from(form.elements);
       const wheelControls = Array.from(document.querySelectorAll("[data-wheel-control]"));
       const integerFields = new Set(["maleCount", "femaleCount", "ball1Count", "ball2Count"]);
-      const WHEEL_ROW_HEIGHT = 32;
+      const popup = document.querySelector("#wheelPopup");
+      const bubble = document.querySelector("#wheelBubble");
+      let gesture = null;
       const DEFAULT_WHEEL_MAX = 99;
 
       const couponPanel = document.querySelector("#couponPanel");
@@ -899,65 +887,30 @@
         return allowsHalfHour(control) && Math.abs(value - Math.floor(value) - 0.5) < 0.000001;
       }
 
-      function normalizeWheelValue(control, value) {
-        const step = getWheelStep(control);
-        const max = getWheelMax(control);
-        const numericValue = Number(value) || 0;
-        const halfHour = hasHalfHour(control, numericValue);
-        const steps = halfHour
-          ? Math.floor(numericValue / step)
-          : Math.round(numericValue / step);
-        const index = Math.max(getWheelMin(control) / step, Math.min(Math.round(max / step), steps));
-
-        return {
-          step,
-          max,
-          index: index - getWheelMin(control) / step,
-          value: halfHour ? index * step + 0.5 : index * step,
-        };
-      }
-
-      function formatWheelValue(value) {
-        return String(Number(Number(value).toFixed(2)));
-      }
-
-      function updateWheelSelection(control, value) {
-        const step = getWheelStep(control);
-        const baseValue = hasHalfHour(control, value) ? Math.floor(value / step) * step : value;
-        const halfHour = hasHalfHour(control, value);
-
-        const unit = control.dataset.unit || "";
-        if (unit) control.querySelector(".wheel-viewport").setAttribute("aria-valuetext", value + unit);
-        control.querySelectorAll(".wheel-option").forEach((option) => {
-          const optionValue = Number(option.dataset.value);
-          const selected = Math.abs(optionValue - baseValue) < 0.000001;
-          option.classList.toggle("is-selected", selected);
-          option.title = selected && allowsHalfHour(control)
-            ? "点击切换整点或半小时"
-            : "";
-          option.textContent = selected && halfHour
-            ? formatWheelValue(optionValue + 0.5)
-            : formatWheelValue(optionValue) + unit;
-        });
-      }
-
       function setWheelValue(control, value) {
-        const target = document.getElementById(control.dataset.wheelTarget);
+        const target = control.querySelector("input");
         const viewport = control.querySelector(".wheel-viewport");
-        const { index, value: nextValue } = normalizeWheelValue(control, value);
+        const min = getWheelMin(control);
+        const max = getWheelMax(control);
+        const step = hasHalfHour(control, Number(value)) ? 0.5 : getWheelStep(control);
+        const limit = allowsHalfHour(control) ? max + 0.5 : max;
+        const next = Math.max(min, Math.min(limit, Math.round((Number(value) || 0) / step) * step));
+        const unit = control.dataset.unit || "";
 
-        target.value = formatWheelValue(nextValue);
-        viewport.setAttribute("aria-valuenow", formatWheelValue(nextValue));
-        window.clearTimeout(control.scrollTimer);
-        window.clearTimeout(control.syncTimer);
-        viewport.dataset.syncing = "true";
-        viewport.scrollTop = index * WHEEL_ROW_HEIGHT;
-        updateWheelSelection(control, nextValue);
+        target.value = String(next);
+        viewport.textContent = next + unit;
+        viewport.setAttribute("aria-valuemin", min);
+        viewport.setAttribute("aria-valuemax", limit);
+        viewport.setAttribute("aria-valuenow", next);
+        viewport.setAttribute("aria-valuetext", next + unit);
 
-        control.syncTimer = window.setTimeout(() => {
-          viewport.scrollTop = index * WHEEL_ROW_HEIGHT;
-          delete viewport.dataset.syncing;
-        }, 80);
+        if (gesture?.control === control && gesture.active) {
+          Array.from(popup.children).forEach((row, index) => {
+            const n = Math.floor(next) + (index - 2) * getWheelStep(control);
+            row.textContent = index === 2 ? next + unit : n < min || n > max ? "" : n + unit;
+          });
+          bubble.textContent = next + unit;
+        }
       }
 
       function syncWheelDisplays() {
@@ -997,19 +950,18 @@
 
       function render() {
         // 收起时保留优惠设置，启用时按实际人数限制滚轮。
-        if (!couponPanel.hidden) {
+        if (!couponPanel.hidden && !gesture?.active) {
           couponControls.forEach((control) => {
             if (!control.dataset.limit) return;
             const limit = document.getElementById(control.dataset.limit).value;
             if (control.dataset.wheelMax === limit) return;
             control.dataset.wheelMax = limit;
-            createWheelOptions(control);
             setWheelValue(control, control.querySelector("input").value);
           });
         }
         const values = collectInput();
         values.couponEnabled = !couponPanel.hidden;
-        saveCachedInputs();
+        if (!gesture?.active) saveCachedInputs();
         const validationError = validateInput(values);
         const result = calculator.calculate(values);
         const peopleCount = result.maleCount + result.femaleCount;
@@ -1148,47 +1100,95 @@
         });
       });
 
-      function createWheelOptions(control) {
-        const viewport = control.querySelector(".wheel-viewport");
-        viewport.setAttribute("aria-valuemin", getWheelMin(control));
-        viewport.setAttribute("aria-valuemax", getWheelMax(control));
+      // 靠近屏幕顶部时将气泡移到手指侧面，给第一排留出操作空间。
+      function movePreview(g) {
+        const side = g.y < 86 ? (g.x < innerWidth / 2 ? 72 : -72) : 0;
+        bubble.style.left = Math.max(4, Math.min(innerWidth - 68, g.x + side - 32)) + "px";
+        bubble.style.top = Math.max(4, g.y - (side ? 36 : 86)) + "px";
 
-        const step = getWheelStep(control);
-        const maxIndex = Math.round(getWheelMax(control) / step);
-        const fragment = document.createDocumentFragment();
-        for (let index = getWheelMin(control) / step; index <= maxIndex; index += 1) {
-          const value = index * step;
-          const option = document.createElement("div");
-          option.className = "wheel-option";
-          option.dataset.value = formatWheelValue(value);
-          option.setAttribute("aria-hidden", "true");
-          option.textContent = formatWheelValue(value);
-          fragment.appendChild(option);
+        const distance = g.startY - g.y;
+        const direction = Math.sign(distance);
+        const available = direction > 0 ? g.startY : innerHeight - g.startY;
+        const edge = Math.min(80, available * 0.68);
+        const excess = Math.abs(distance) - edge;
+        g.speed = excess > 0 ? direction * Math.min(20, 4 + excess / 4) : 0;
+        const steps = direction * Math.round(Math.min(edge, Math.abs(distance)) / 24);
+        if (steps !== g.steps) {
+          changeWheelValue(g.control, steps - g.steps);
+          g.steps = steps;
         }
-        viewport.replaceChildren(fragment);
       }
 
-      wheelControls.forEach(createWheelOptions);
+      function toggleHalfHour(control) {
+        const current = Number(control.querySelector("input").value);
+        setWheelValue(control, Number.isInteger(current) ? current + 0.5 : Math.floor(current));
+      }
+
+      function finishGesture(cancelled) {
+        const g = gesture;
+        if (!g) return;
+        clearTimeout(g.timer);
+        clearInterval(g.repeat);
+        gesture = null;
+        popup.hidden = bubble.hidden = true;
+        if (cancelled) {
+          setWheelValue(g.control, g.initial);
+        } else if (!g.active && allowsHalfHour(g.control)) {
+          toggleHalfHour(g.control);
+        }
+        render();
+      }
 
       wheelControls.forEach((control) => {
         const viewport = control.querySelector(".wheel-viewport");
-        const target = document.getElementById(control.dataset.wheelTarget);
+        viewport.setAttribute("aria-description", "长按上下滑动调整，松手确认" +
+          (allowsHalfHour(control) ? "，单击切换整点或半小时" : ""));
+        viewport.addEventListener("contextmenu", (event) => event.preventDefault());
+        viewport.addEventListener("pointerdown", (event) => {
+          if (gesture || !event.isPrimary || event.button !== 0) return;
+          event.preventDefault();
+          viewport.setPointerCapture(event.pointerId);
+          const g = gesture = {
+            control, id: event.pointerId, initial: Number(control.querySelector("input").value),
+            startY: event.clientY, startX: event.clientX,
+            y: event.clientY, x: event.clientX, steps: 0, active: false,
+          };
+          g.timer = setTimeout(() => {
+            g.active = true;
+            const rect = viewport.getBoundingClientRect();
+            popup.style.left = rect.left + "px";
+            popup.style.width = rect.width + "px";
+            popup.style.top = Math.max(4, Math.min(innerHeight - 166, rect.top + rect.height / 2 - 81)) + "px";
+            popup.hidden = bubble.hidden = false;
+            setWheelValue(control, g.initial);
+            movePreview(g);
 
-        viewport.addEventListener("scroll", () => {
-          if (viewport.dataset.syncing === "true") return;
-          window.clearTimeout(control.scrollTimer);
-          control.scrollTimer = window.setTimeout(() => {
-            const step = getWheelStep(control);
-            const maxIndex = Math.round(getWheelMax(control) / step);
-            const index = Math.max(0, Math.min(maxIndex, getWheelMin(control) / step + Math.round(viewport.scrollTop / WHEEL_ROW_HEIGHT)));
-            const value = Number((index * step).toFixed(2));
-            if (Math.abs(value - Number(target.value)) < 0.000001) return;
-            target.value = formatWheelValue(value);
-            viewport.setAttribute("aria-valuenow", formatWheelValue(value));
-            updateWheelSelection(control, value);
-            render();
-          }, 80);
-        }, { passive: true });
+            // 停在边缘外时累积步数，距离越远越快。
+            let remainder = 0;
+            g.repeat = setInterval(() => {
+              remainder = g.speed ? remainder + g.speed / 20 : 0;
+              if (Math.abs(remainder) >= 1) {
+                changeWheelValue(control, Math.sign(remainder));
+                remainder -= Math.sign(remainder);
+              }
+            }, 50);
+          }, 250);
+        });
+
+        viewport.addEventListener("pointermove", (event) => {
+          const g = gesture;
+          if (g?.id !== event.pointerId) return;
+          g.x = event.clientX;
+          g.y = event.clientY;
+          if (g.active) movePreview(g);
+          else if (Math.hypot(g.x - g.startX, g.y - g.startY) > 10) finishGesture(true);
+        });
+
+        for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+          viewport.addEventListener(type, (event) => {
+            if (gesture?.id === event.pointerId) finishGesture(type !== "pointerup");
+          });
+        }
 
         viewport.addEventListener("keydown", (event) => {
           const keyDelta = {
@@ -1212,31 +1212,21 @@
           }
         });
 
-        viewport.addEventListener("click", (event) => {
-          const option = event.target.closest(".wheel-option");
-          if (!option) return;
-          const optionValue = Number(option.dataset.value);
-          const current = Number(target.value) || 0;
-          const currentBase = hasHalfHour(control, current) ? Math.floor(current) : current;
-
-          if (allowsHalfHour(control) && optionValue === currentBase) {
-            setWheelValue(control, hasHalfHour(control, current) ? currentBase : currentBase + 0.5);
-          } else {
-            setWheelValue(control, optionValue);
-          }
-          render();
-        });
+        if (allowsHalfHour(control)) {
+          viewport.addEventListener("keydown", (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            toggleHalfHour(control);
+            render();
+          });
+        }
       });
 
+      window.addEventListener("blur", () => finishGesture(true));
       couponToggle.addEventListener("click", () => {
-        couponControls.forEach((control) => window.clearTimeout(control.scrollTimer));
         couponPanel.hidden = !couponPanel.hidden;
         couponToggle.setAttribute("aria-expanded", String(!couponPanel.hidden));
         render();
-        if (!couponPanel.hidden) {
-          couponControls.forEach((control) => setWheelValue(control, control.querySelector("input").value));
-          couponPanel.scrollIntoView({ block: "nearest" });
-        }
       });
 
       form.addEventListener("submit", (event) => event.preventDefault());
