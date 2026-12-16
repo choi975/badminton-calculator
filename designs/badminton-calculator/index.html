@@ -935,7 +935,8 @@
 
       function render() {
         // 收起时保留优惠设置，启用时按实际人数限制滚轮。
-        if (!couponPanel.hidden && !gesture?.active) {
+        const previewing = gesture?.active && !gesture.settled;
+        if (!couponPanel.hidden && !previewing) {
           couponControls.forEach((control) => {
             if (!control.dataset.limit) return;
             const limit = document.getElementById(control.dataset.limit).value;
@@ -946,7 +947,7 @@
         }
         const values = collectInput();
         values.couponEnabled = !couponPanel.hidden;
-        if (!gesture?.active) saveCachedInputs();
+        if (!previewing) saveCachedInputs();
         const validationError = validateInput(values);
         const result = calculator.calculate(values);
         const peopleCount = result.maleCount + result.femaleCount;
@@ -1134,8 +1135,16 @@
         function animate(now) {
           const t = duration ? Math.max(0, Math.min(1, (now - start) / duration)) : 1;
           drawWheel(g, from + (to - from) * (1 - (1 - t) ** 3));
-          if (t < 1) g.frame = requestAnimationFrame(animate);
-          else finishGesture(false);
+          if (t < 1) {
+            g.frame = requestAnimationFrame(animate);
+            return;
+          }
+
+          // 停稳即保存本次选择，保留一秒供下一次滑动接力。
+          g.initial = Number(g.control.querySelector("input").value);
+          g.settled = true;
+          render();
+          g.closeTimer = setTimeout(() => finishGesture(false), 1000);
         }
         g.frame = requestAnimationFrame(animate);
       }
@@ -1149,6 +1158,7 @@
         const g = gesture;
         if (!g) return;
         clearTimeout(g.timer);
+        clearTimeout(g.closeTimer);
         cancelAnimationFrame(g.frame);
         gesture = null;
         popup.hidden = true;
@@ -1168,6 +1178,8 @@
 
         // 再次按住滚动中的数字即可刹停，接着拖动。
         if (gesture) {
+          clearTimeout(gesture.closeTimer);
+          gesture.settled = false;
           cancelAnimationFrame(gesture.frame);
           Object.assign(gesture, { id: event.pointerId, y: event.clientY, velocity: 0, time: performance.now() });
           return;
@@ -1203,7 +1215,7 @@
 
       wheelControls.forEach((control) => {
         const viewport = control.querySelector(".wheel-viewport");
-        viewport.setAttribute("aria-description", "长按上下滑动调整，停稳后确认" +
+        viewport.setAttribute("aria-description", "长按上下滑动调整，停稳后一秒内可继续滑动" +
           (allowsHalfHour(control) ? "，单击切换整点或半小时" : ""));
         viewport.addEventListener("contextmenu", (event) => event.preventDefault());
         viewport.addEventListener("pointerdown", (event) => startWheel(control, event));
