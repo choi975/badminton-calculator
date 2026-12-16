@@ -38,8 +38,10 @@
 
     body {
       min-width: 320px;
-      min-height: 100vh;
-      min-height: 100dvh;
+      height: 100vh;
+      height: 100dvh;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
+      overflow: hidden;
       margin: 0;
       color: var(--ink);
       background: var(--paper);
@@ -56,10 +58,11 @@
 
     .app {
       width: min(100%, 440px);
-      min-height: 100vh;
-      min-height: 100dvh;
+      height: 100%;
+      overflow-y: auto;
+      overscroll-behavior-y: none;
       padding:
-        max(10px, env(safe-area-inset-top))
+        0
         max(12px, env(safe-area-inset-right))
         max(16px, env(safe-area-inset-bottom))
         max(12px, env(safe-area-inset-left));
@@ -223,48 +226,39 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    #wheelPopup, #wheelBubble {
+    #wheelPopup {
       position: fixed;
       z-index: 2;
-      text-align: center;
-      pointer-events: none;
-      border-radius: 8px;
-      font-variant-numeric: tabular-nums;
-      box-shadow: 0 3px 16px #0002;
-    }
-
-    #wheelPopup {
+      height: 162px;
+      overflow: hidden;
       background: white;
       border: 1px solid #bdbdbd;
-      overflow: hidden;
+      border-radius: 8px;
+      box-shadow: 0 3px 16px #0002;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    #wheelPopup::before {
+      content: "";
+      position: absolute;
+      inset: 64px 3px;
+      background: #f0f0f0;
+      border-radius: 5px;
     }
 
     #wheelPopup div {
-      height: 32px;
+      position: absolute;
+      top: 64px;
+      width: 100%;
       line-height: 32px;
-      font-size: 18px;
-      color: #777;
-    }
-
-    #wheelPopup div:nth-child(3) {
-      color: var(--ink);
-      background: #eee;
-      font-weight: 600;
       font-size: 22px;
-    }
-
-    #wheelPopup div:first-child, #wheelPopup div:last-child {
-      color: #aaa;
-      font-size: 16px;
-    }
-
-    #wheelBubble {
-      width: 64px;
-      line-height: 36px;
-      background: var(--ink);
-      color: white;
-      font-size: 20px;
-      font-weight: 600;
+      font-weight: 500;
+      pointer-events: none;
     }
 
     [hidden] {
@@ -364,7 +358,7 @@
     }
 
     #couponToggle {
-      margin: -8px 0 0 auto;
+      margin: 0 0 0 auto;
     }
 
     #couponToggle[aria-expanded="true"] {
@@ -666,9 +660,8 @@
     </section>
 
     <div id="wheelPopup" aria-hidden="true" hidden>
-      <div></div><div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
     </div>
-    <div id="wheelBubble" aria-hidden="true" hidden></div>
   </main>
 
   <script>
@@ -777,7 +770,7 @@
       const wheelControls = Array.from(document.querySelectorAll("[data-wheel-control]"));
       const integerFields = new Set(["maleCount", "femaleCount", "ball1Count", "ball2Count"]);
       const popup = document.querySelector("#wheelPopup");
-      const bubble = document.querySelector("#wheelBubble");
+      const ROW_HEIGHT = 32;
       let gesture = null;
       const DEFAULT_WHEEL_MAX = 99;
 
@@ -903,14 +896,6 @@
         viewport.setAttribute("aria-valuemax", limit);
         viewport.setAttribute("aria-valuenow", next);
         viewport.setAttribute("aria-valuetext", next + unit);
-
-        if (gesture?.control === control && gesture.active) {
-          Array.from(popup.children).forEach((row, index) => {
-            const n = Math.floor(next) + (index - 2) * getWheelStep(control);
-            row.textContent = index === 2 ? next + unit : n < min || n > max ? "" : n + unit;
-          });
-          bubble.textContent = next + unit;
-        }
       }
 
       function syncWheelDisplays() {
@@ -1100,23 +1085,59 @@
         });
       });
 
-      // 靠近屏幕顶部时将气泡移到手指侧面，给第一排留出操作空间。
-      function movePreview(g) {
-        const side = g.y < 86 ? (g.x < innerWidth / 2 ? 72 : -72) : 0;
-        bubble.style.left = Math.max(4, Math.min(innerWidth - 68, g.x + side - 32)) + "px";
-        bubble.style.top = Math.max(4, g.y - (side ? 36 : 86)) + "px";
-
-        const distance = g.startY - g.y;
-        const direction = Math.sign(distance);
-        const available = direction > 0 ? g.startY : innerHeight - g.startY;
-        const edge = Math.min(80, available * 0.68);
-        const excess = Math.abs(distance) - edge;
-        g.speed = excess > 0 ? direction * Math.min(20, 4 + excess / 4) : 0;
-        const steps = direction * Math.round(Math.min(edge, Math.abs(distance)) / 24);
-        if (steps !== g.steps) {
-          changeWheelValue(g.control, steps - g.steps);
-          g.steps = steps;
+      // 以行数记录连续位置，只在跨过半格时更新费用。
+      function drawWheel(g, position) {
+        g.position = Math.max(g.min, Math.min(g.max, position));
+        const selected = Math.round(g.position);
+        if (selected !== g.selected) {
+          g.selected = selected;
+          setWheelValue(g.control, selected * g.step);
+          render();
         }
+
+        const value = g.control.querySelector("input").value;
+        Array.from(popup.children).forEach((row, i) => {
+          const index = selected + i - 3;
+          const offset = index - g.position;
+          const angle = offset * 0.46;
+          const scale = Math.max(0, Math.cos(angle));
+          const y = Math.sin(angle) * ROW_HEIGHT / 0.46;
+          const label = index === selected ? value : index * g.step;
+          row.textContent = index < g.min || index > g.max ? "" : label + (g.control.dataset.unit || "");
+          row.style.transform = "translateY(" + y + "px) scale(" + (0.7 + scale * 0.3) + "," + scale + ")";
+          row.style.opacity = Math.max(0, 1 - Math.abs(offset) / 3) ** 1.6;
+        });
+      }
+
+      function dragWheel(g, event) {
+        const now = performance.now();
+        const delta = (g.y - event.clientY) / ROW_HEIGHT;
+        const elapsed = Math.max(1, now - g.time);
+        // 仅保留最近一小段滑动速度，停住或反向时清掉之前的惯性。
+        const weight = elapsed > 90 || delta * g.velocity < 0 ? 1 : 1 - Math.exp(-elapsed / 35);
+        g.velocity += (delta / elapsed - g.velocity) * weight;
+        g.y = event.clientY;
+        g.time = now;
+        drawWheel(g, g.position + delta);
+      }
+
+      function settleWheel(g) {
+        g.id = null;
+        const start = performance.now();
+        const from = g.position;
+        const speed = g.velocity * Math.max(0, 1 - (start - g.time) / 90);
+        const travel = Math.abs(speed) < 0.008 ? 0 : Math.max(-16, Math.min(16, speed * 155));
+        const to = Math.max(g.min, Math.min(g.max, Math.round(from + travel)));
+        const distance = Math.abs(to - from);
+        const duration = distance < 0.01 ? 0 : Math.min(620, 110 + 120 * Math.sqrt(distance));
+
+        function animate(now) {
+          const t = duration ? Math.max(0, Math.min(1, (now - start) / duration)) : 1;
+          drawWheel(g, from + (to - from) * (1 - (1 - t) ** 3));
+          if (t < 1) g.frame = requestAnimationFrame(animate);
+          else finishGesture(false);
+        }
+        g.frame = requestAnimationFrame(animate);
       }
 
       function toggleHalfHour(control) {
@@ -1128,9 +1149,9 @@
         const g = gesture;
         if (!g) return;
         clearTimeout(g.timer);
-        clearInterval(g.repeat);
+        cancelAnimationFrame(g.frame);
         gesture = null;
-        popup.hidden = bubble.hidden = true;
+        popup.hidden = true;
         if (cancelled) {
           setWheelValue(g.control, g.initial);
         } else if (!g.active && allowsHalfHour(g.control)) {
@@ -1139,54 +1160,68 @@
         render();
       }
 
+      function startWheel(control, event) {
+        if (!event.isPrimary || event.button !== 0 || (gesture && gesture.id !== null)) return;
+        event.preventDefault();
+        const viewport = control.querySelector(".wheel-viewport");
+        viewport.setPointerCapture(event.pointerId);
+
+        // 再次按住滚动中的数字即可刹停，接着拖动。
+        if (gesture) {
+          cancelAnimationFrame(gesture.frame);
+          Object.assign(gesture, { id: event.pointerId, y: event.clientY, velocity: 0, time: performance.now() });
+          return;
+        }
+
+        const initial = Number(control.querySelector("input").value);
+        const step = getWheelStep(control);
+        const g = gesture = {
+          control, initial, step, id: event.pointerId, active: false,
+          min: getWheelMin(control) / step, max: getWheelMax(control) / step,
+          selected: Math.floor(initial / step), velocity: 0,
+          startX: event.clientX, y: event.clientY,
+        };
+        g.timer = setTimeout(() => {
+          g.active = true;
+          g.time = performance.now();
+          const rect = viewport.getBoundingClientRect();
+          const top = document.querySelector(".app").getBoundingClientRect().top;
+          popup.style.left = rect.left + "px";
+          popup.style.width = rect.width + "px";
+          popup.style.top = Math.max(top, Math.min(innerHeight - 166, rect.top + rect.height / 2 - 81)) + "px";
+          popup.hidden = false;
+          drawWheel(g, g.selected);
+        }, 250);
+      }
+
+      popup.addEventListener("pointerdown", (event) => {
+        if (gesture) startWheel(gesture.control, event);
+      });
+      document.addEventListener("pointerdown", (event) => {
+        if (gesture?.id === null && !popup.contains(event.target)) finishGesture(false);
+      }, true);
+
       wheelControls.forEach((control) => {
         const viewport = control.querySelector(".wheel-viewport");
-        viewport.setAttribute("aria-description", "长按上下滑动调整，松手确认" +
+        viewport.setAttribute("aria-description", "长按上下滑动调整，停稳后确认" +
           (allowsHalfHour(control) ? "，单击切换整点或半小时" : ""));
         viewport.addEventListener("contextmenu", (event) => event.preventDefault());
-        viewport.addEventListener("pointerdown", (event) => {
-          if (gesture || !event.isPrimary || event.button !== 0) return;
-          event.preventDefault();
-          viewport.setPointerCapture(event.pointerId);
-          const g = gesture = {
-            control, id: event.pointerId, initial: Number(control.querySelector("input").value),
-            startY: event.clientY, startX: event.clientX,
-            y: event.clientY, x: event.clientX, steps: 0, active: false,
-          };
-          g.timer = setTimeout(() => {
-            g.active = true;
-            const rect = viewport.getBoundingClientRect();
-            popup.style.left = rect.left + "px";
-            popup.style.width = rect.width + "px";
-            popup.style.top = Math.max(4, Math.min(innerHeight - 166, rect.top + rect.height / 2 - 81)) + "px";
-            popup.hidden = bubble.hidden = false;
-            setWheelValue(control, g.initial);
-            movePreview(g);
-
-            // 停在边缘外时累积步数，距离越远越快。
-            let remainder = 0;
-            g.repeat = setInterval(() => {
-              remainder = g.speed ? remainder + g.speed / 20 : 0;
-              if (Math.abs(remainder) >= 1) {
-                changeWheelValue(control, Math.sign(remainder));
-                remainder -= Math.sign(remainder);
-              }
-            }, 50);
-          }, 250);
-        });
-
+        viewport.addEventListener("pointerdown", (event) => startWheel(control, event));
         viewport.addEventListener("pointermove", (event) => {
           const g = gesture;
           if (g?.id !== event.pointerId) return;
-          g.x = event.clientX;
-          g.y = event.clientY;
-          if (g.active) movePreview(g);
-          else if (Math.hypot(g.x - g.startX, g.y - g.startY) > 10) finishGesture(true);
+          if (g.active) dragWheel(g, event);
+          else if (Math.hypot(event.clientX - g.startX, event.clientY - g.y) > 10) finishGesture(true);
         });
-
-        for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        viewport.addEventListener("pointerup", (event) => {
+          const g = gesture;
+          if (g?.id !== event.pointerId) return;
+          if (g.active) settleWheel(g);
+          else finishGesture(false);
+        });
+        for (const type of ["pointercancel", "lostpointercapture"]) {
           viewport.addEventListener(type, (event) => {
-            if (gesture?.id === event.pointerId) finishGesture(type !== "pointerup");
+            if (gesture?.id === event.pointerId) finishGesture(true);
           });
         }
 
