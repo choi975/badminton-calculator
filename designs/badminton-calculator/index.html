@@ -1140,11 +1140,11 @@
             return;
           }
 
-          // 停稳即保存本次选择，保留一秒供下一次滑动接力。
+          // 停稳即保存本次选择，保留半秒供下一次滑动接力。
           g.initial = Number(g.control.querySelector("input").value);
           g.settled = true;
           render();
-          g.closeTimer = setTimeout(() => finishGesture(false), 1000);
+          g.closeTimer = setTimeout(() => finishGesture(false), 500);
         }
         g.frame = requestAnimationFrame(animate);
       }
@@ -1192,6 +1192,7 @@
           min: getWheelMin(control) / step, max: getWheelMax(control) / step,
           selected: Math.floor(initial / step), velocity: 0,
           startX: event.clientX, y: event.clientY,
+          startY: event.clientY, tapUntil: event.timeStamp + 250,
         };
         g.timer = setTimeout(() => {
           g.active = true;
@@ -1203,7 +1204,7 @@
           popup.style.top = Math.max(top, Math.min(innerHeight - 166, rect.top + rect.height / 2 - 81)) + "px";
           popup.hidden = false;
           drawWheel(g, g.selected);
-        }, 250);
+        }, 50);
       }
 
       popup.addEventListener("pointerdown", (event) => {
@@ -1215,20 +1216,27 @@
 
       wheelControls.forEach((control) => {
         const viewport = control.querySelector(".wheel-viewport");
-        viewport.setAttribute("aria-description", "长按上下滑动调整，停稳后一秒内可继续滑动" +
+        viewport.setAttribute("aria-description", "长按上下滑动调整，停稳后半秒内可继续滑动" +
           (allowsHalfHour(control) ? "，单击切换整点或半小时" : ""));
         viewport.addEventListener("contextmenu", (event) => event.preventDefault());
         viewport.addEventListener("pointerdown", (event) => startWheel(control, event));
         viewport.addEventListener("pointermove", (event) => {
           const g = gesture;
           if (g?.id !== event.pointerId) return;
+          if (Math.hypot(event.clientX - g.startX, event.clientY - g.startY) > 10) {
+            g.tapUntil = 0;
+            if (!g.active) return finishGesture(true);
+          }
           if (g.active) dragWheel(g, event);
-          else if (Math.hypot(event.clientX - g.startX, event.clientY - g.y) > 10) finishGesture(true);
         });
         viewport.addEventListener("pointerup", (event) => {
           const g = gesture;
           if (g?.id !== event.pointerId) return;
-          if (g.active) settleWheel(g);
+          // 滚轮展开得比普通点击快，保留场地时长原有的轻点判定。
+          if (allowsHalfHour(control) && event.timeStamp < g.tapUntil) {
+            g.active = false;
+            finishGesture(false);
+          } else if (g.active) settleWheel(g);
           else finishGesture(false);
         });
         for (const type of ["pointercancel", "lostpointercapture"]) {
