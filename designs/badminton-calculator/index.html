@@ -343,7 +343,6 @@
     .share-item {
       display: grid;
       grid-template-columns: auto auto;
-      text-align: right;
       min-height: 28px;
       gap: 0 6px;
       align-items: baseline;
@@ -353,22 +352,31 @@
       border-radius: 0;
     }
 
-    .coupon-share {
-      grid-column: 2;
+    #summary {
+      position: relative;
     }
 
-    #couponToggle {
-      margin: 0 0 0 auto;
+    #copyImage {
+      position: absolute;
+      right: -8px;
+      top: -12px;
+      height: 34px;
+      margin: 0;
     }
 
-    #couponToggle[aria-expanded="true"] {
-      background: #f1f1f1;
+    #imagePreview {
+      width: min(96%, 460px);
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
     }
 
-    #couponPanel {
-      padding: 2px 0 10px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--line);
+    #imagePreview img {
+      width: 100%;
+    }
+
+    #imagePreview button {
+      justify-self: end;
     }
 
     .share-item + .share-item {
@@ -382,6 +390,7 @@
     }
 
     .share-item strong {
+      text-align: right;
       font-size: 17px;
       font-weight: 650;
       font-variant-numeric: tabular-nums;
@@ -517,9 +526,8 @@
         gap: 6px;
       }
 
-      .share-item {
-        padding-right: 8px;
-        padding-left: 8px;
+      .share-item strong {
+        font-size: 15px;
       }
     }
 
@@ -535,110 +543,117 @@
 </head>
 <body>
   <main class="app" data-screen-label="羽毛球费用计算器">
-    <button class="copy-button" id="couponToggle" type="button" aria-label="优惠券设置" aria-expanded="false" aria-controls="couponPanel">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/>
-        <circle cx="9.5" cy="7" r="2.5"/>
-        <circle cx="14.5" cy="17" r="2.5"/>
-      </svg>
-    </button>
-    <section class="field-grid field-grid--three" id="couponPanel" aria-label="优惠券设置" hidden>
-      <div class="field">
-        <span id="couponMaleLabel">优惠男性数量</span>
-        <div class="wheel-control" data-wheel-control data-wheel-target="couponMale" data-limit="maleCount">
-          <div class="wheel-viewport" id="couponMaleWheel" role="spinbutton" tabindex="0" aria-labelledby="couponMaleLabel"></div>
-          <input form="calculatorForm" id="couponMale" name="couponMale" type="hidden" value="0">
+    <div id="summary">
+      <button class="copy-button" id="copyImage" type="button" aria-label="复制结算截图" title="复制结算截图"></button>
+      <form id="calculatorForm" novalidate>
+        <div class="field-grid field-grid--three">
+          <div class="field">
+            <span id="maleCountLabel">男性数量</span>
+            <div class="wheel-control" data-wheel-control data-wheel-target="maleCount">
+              <div class="wheel-viewport" id="maleCountWheel" role="spinbutton" tabindex="0" aria-labelledby="maleCountLabel" aria-valuemin="0" aria-valuemax="99" aria-valuenow="0"></div>
+              <input id="maleCount" name="maleCount" type="hidden" value="0">
+            </div>
+          </div>
+          <div class="field">
+            <span id="femaleCountLabel">女性数量</span>
+            <div class="wheel-control" data-wheel-control data-wheel-target="femaleCount">
+              <div class="wheel-viewport" id="femaleCountWheel" role="spinbutton" tabindex="0" aria-labelledby="femaleCountLabel" aria-valuemin="0" aria-valuemax="99" aria-valuenow="0"></div>
+              <input id="femaleCount" name="femaleCount" type="hidden" value="0">
+            </div>
+          </div>
+          <div class="field">
+            <span id="courtDurationLabel">场地时长</span>
+            <div class="wheel-control" data-wheel-control data-wheel-target="courtDuration" data-wheel-max="24" data-wheel-toggle-half="true">
+              <div class="wheel-viewport" id="courtDurationWheel" role="spinbutton" tabindex="0" aria-labelledby="courtDurationLabel" aria-description="点击中间数字可切换整点或半小时" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"></div>
+              <input id="courtDuration" name="courtDuration" type="hidden" value="0">
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="field">
-        <span id="couponFemaleLabel">优惠女性数量</span>
-        <div class="wheel-control" data-wheel-control data-wheel-target="couponFemale" data-limit="femaleCount">
-          <div class="wheel-viewport" id="couponFemaleWheel" role="spinbutton" tabindex="0" aria-labelledby="couponFemaleLabel"></div>
-          <input form="calculatorForm" id="couponFemale" name="couponFemale" type="hidden" value="0">
-        </div>
-      </div>
-      <div class="field">
-        <span id="couponRateLabel">返还额度</span>
-        <div class="wheel-control" data-wheel-control data-wheel-target="couponRate" data-wheel-min="10" data-wheel-max="50" data-wheel-step-size="10" data-unit="%">
-          <div class="wheel-viewport" id="couponRateWheel" role="spinbutton" tabindex="0" aria-labelledby="couponRateLabel"></div>
-          <input form="calculatorForm" id="couponRate" name="couponRate" type="hidden" value="10">
-        </div>
-      </div>
-    </section>
 
-    <form id="calculatorForm" novalidate>
-      <div class="field-grid field-grid--three">
-        <div class="field">
-          <span id="maleCountLabel">男性数量</span>
-          <div class="wheel-control" data-wheel-control data-wheel-target="maleCount">
-            <div class="wheel-viewport" id="maleCountWheel" role="spinbutton" tabindex="0" aria-labelledby="maleCountLabel" aria-valuemin="0" aria-valuemax="99" aria-valuenow="0"></div>
-            <input id="maleCount" name="maleCount" type="hidden" value="0">
+        <section class="field-grid field-grid--three" aria-label="优惠券设置">
+          <div class="field">
+            <span id="couponMaleLabel">优惠男性数量</span>
+            <div class="wheel-control" data-wheel-control data-wheel-target="couponMale" data-limit="maleCount">
+              <div class="wheel-viewport" id="couponMaleWheel" role="spinbutton" tabindex="0" aria-labelledby="couponMaleLabel"></div>
+              <input id="couponMale" name="couponMale" type="hidden" value="0">
+            </div>
           </div>
-        </div>
-        <div class="field">
-          <span id="femaleCountLabel">女性数量</span>
-          <div class="wheel-control" data-wheel-control data-wheel-target="femaleCount">
-            <div class="wheel-viewport" id="femaleCountWheel" role="spinbutton" tabindex="0" aria-labelledby="femaleCountLabel" aria-valuemin="0" aria-valuemax="99" aria-valuenow="0"></div>
-            <input id="femaleCount" name="femaleCount" type="hidden" value="0">
+          <div class="field">
+            <span id="couponFemaleLabel">优惠女性数量</span>
+            <div class="wheel-control" data-wheel-control data-wheel-target="couponFemale" data-limit="femaleCount">
+              <div class="wheel-viewport" id="couponFemaleWheel" role="spinbutton" tabindex="0" aria-labelledby="couponFemaleLabel"></div>
+              <input id="couponFemale" name="couponFemale" type="hidden" value="0">
+            </div>
           </div>
-        </div>
-        <div class="field">
-          <span id="courtDurationLabel">场地时长</span>
-          <div class="wheel-control" data-wheel-control data-wheel-target="courtDuration" data-wheel-max="24" data-wheel-toggle-half="true">
-            <div class="wheel-viewport" id="courtDurationWheel" role="spinbutton" tabindex="0" aria-labelledby="courtDurationLabel" aria-description="点击中间数字可切换整点或半小时" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"></div>
-            <input id="courtDuration" name="courtDuration" type="hidden" value="0">
+          <div class="field">
+            <span id="couponRateLabel">优惠</span>
+            <div class="wheel-control" data-wheel-control data-wheel-target="couponRate" data-wheel-min="10" data-wheel-max="50" data-wheel-step-size="10">
+              <div class="wheel-viewport" id="couponRateWheel" role="spinbutton" tabindex="0" aria-labelledby="couponRateLabel"></div>
+              <input id="couponRate" name="couponRate" type="hidden" value="10">
+            </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      <div class="field-grid">
-        <label class="field ball-price-field" for="ball1Price">
-          <span>球1单价（元）</span>
-          <span class="input-shell">
-            <input id="ball1Price" name="ball1Price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" autocomplete="off" data-cache-price aria-describedby="formStatus">
-          </span>
-        </label>
-        <div class="field">
-          <span id="ball1CountLabel">球1颗数</span>
-          <div class="wheel-control" data-wheel-control data-wheel-target="ball1Count">
-            <div class="wheel-viewport" id="ball1CountWheel" role="spinbutton" tabindex="0" aria-labelledby="ball1CountLabel" aria-valuemin="0" aria-valuemax="99" aria-valuenow="0"></div>
-            <input id="ball1Count" name="ball1Count" type="hidden" value="0">
+        <div class="field-grid">
+          <label class="field ball-price-field" for="ball1Price">
+            <span>球1单价（元）</span>
+            <span class="input-shell">
+              <input id="ball1Price" name="ball1Price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" autocomplete="off" data-cache-price aria-describedby="formStatus">
+            </span>
+          </label>
+          <div class="field">
+            <span id="ball1CountLabel">球1颗数</span>
+            <div class="wheel-control" data-wheel-control data-wheel-target="ball1Count">
+              <div class="wheel-viewport" id="ball1CountWheel" role="spinbutton" tabindex="0" aria-labelledby="ball1CountLabel" aria-valuemin="0" aria-valuemax="99" aria-valuenow="0"></div>
+              <input id="ball1Count" name="ball1Count" type="hidden" value="0">
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="field-grid">
-        <label class="field ball-price-field" for="ball2Price">
-          <span>球2单价（元）</span>
-          <span class="input-shell">
-            <input id="ball2Price" name="ball2Price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" autocomplete="off" data-cache-price aria-describedby="formStatus">
-          </span>
-        </label>
-        <div class="field">
-          <span id="ball2CountLabel">球2颗数</span>
-          <div class="wheel-control" data-wheel-control data-wheel-target="ball2Count">
-            <div class="wheel-viewport" id="ball2CountWheel" role="spinbutton" tabindex="0" aria-labelledby="ball2CountLabel" aria-valuemin="0" aria-valuemax="99" aria-valuenow="0"></div>
-            <input id="ball2Count" name="ball2Count" type="hidden" value="0">
+        <div class="field-grid">
+          <label class="field ball-price-field" for="ball2Price">
+            <span>球2单价（元）</span>
+            <span class="input-shell">
+              <input id="ball2Price" name="ball2Price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" autocomplete="off" data-cache-price aria-describedby="formStatus">
+            </span>
+          </label>
+          <div class="field">
+            <span id="ball2CountLabel">球2颗数</span>
+            <div class="wheel-control" data-wheel-control data-wheel-target="ball2Count">
+              <div class="wheel-viewport" id="ball2CountWheel" role="spinbutton" tabindex="0" aria-labelledby="ball2CountLabel" aria-valuemin="0" aria-valuemax="99" aria-valuenow="0"></div>
+              <input id="ball2Count" name="ball2Count" type="hidden" value="0">
+            </div>
           </div>
         </div>
-      </div>
-    </form>
+      </form>
 
-    <section class="result-section" id="resultSection" aria-live="polite" hidden>
-      <div class="share-grid" id="shareResults">
-        <div class="share-item">
-          <span>男生 / 人</span>
-          <strong id="maleShare">—</strong>
-          <strong class="coupon-share" id="maleDiscount" hidden></strong>
+      <section class="result-section" id="resultSection" aria-live="polite" hidden>
+        <div class="share-grid" id="shareResults">
+          <div class="share-item">
+            <span>男生原价</span>
+            <strong id="maleShare">—</strong>
+            <span>男生优惠价</span>
+            <strong id="maleDiscount">—</strong>
+          </div>
+          <div class="share-item">
+            <span>女生原价</span>
+            <strong id="femaleShare">—</strong>
+            <span>女生优惠价</span>
+            <strong id="femaleDiscount">—</strong>
+          </div>
         </div>
-        <div class="share-item">
-          <span>女生 / 人</span>
-          <strong id="femaleShare">—</strong>
-          <strong class="coupon-share" id="femaleDiscount" hidden></strong>
-        </div>
-      </div>
-      <p class="result-note" id="resultNote" hidden></p>
-    </section>
+        <p class="result-note" id="resultNote" hidden></p>
+      </section>
+
+    </div>
+
+    <dialog id="imagePreview">
+      <form method="dialog">
+        <button>关闭</button>
+      </form>
+      <p>浏览器限制了自动复制，请长按或右键复制图片。</p>
+      <img alt="羽毛球费用结算截图">
+    </dialog>
 
     <section class="output-section" aria-labelledby="outputTitle">
       <div class="output-header">
@@ -774,9 +789,8 @@
       let gesture = null;
       const DEFAULT_WHEEL_MAX = 99;
 
-      const couponPanel = document.querySelector("#couponPanel");
-      const couponToggle = document.querySelector("#couponToggle");
-      const couponControls = couponPanel.querySelectorAll("[data-wheel-control]");
+      const couponControls = form.querySelectorAll("[data-limit]");
+      const copyImage = document.querySelector("#copyImage");
       const elements = {
         maleDiscount: document.querySelector("#maleDiscount"),
         femaleDiscount: document.querySelector("#femaleDiscount"),
@@ -800,7 +814,7 @@
       const wholeYuanFormatter = new Intl.NumberFormat("zh-CN", {
         maximumFractionDigits: 0,
       });
-      let copyTimer = 0;
+      const copyTimers = new Map();
       let currentOutput = "";
 
       function formatMoney(value) {
@@ -880,6 +894,14 @@
         return allowsHalfHour(control) && Math.abs(value - Math.floor(value) - 0.5) < 0.000001;
       }
 
+      function wheelLabel(control, value) {
+        // 沿用已保存的减免百分比，10 对应九折。
+        if (control.dataset.wheelTarget === "couponRate") {
+          return ["九折", "八折", "七折", "六折", "五折"][value / 10 - 1];
+        }
+        return String(value);
+      }
+
       function setWheelValue(control, value) {
         const target = control.querySelector("input");
         const viewport = control.querySelector(".wheel-viewport");
@@ -888,14 +910,14 @@
         const step = hasHalfHour(control, Number(value)) ? 0.5 : getWheelStep(control);
         const limit = allowsHalfHour(control) ? max + 0.5 : max;
         const next = Math.max(min, Math.min(limit, Math.round((Number(value) || 0) / step) * step));
-        const unit = control.dataset.unit || "";
+        const label = wheelLabel(control, next);
 
         target.value = String(next);
-        viewport.textContent = next + unit;
+        viewport.textContent = label;
         viewport.setAttribute("aria-valuemin", min);
         viewport.setAttribute("aria-valuemax", limit);
         viewport.setAttribute("aria-valuenow", next);
-        viewport.setAttribute("aria-valuetext", next + unit);
+        viewport.setAttribute("aria-valuetext", label);
       }
 
       function syncWheelDisplays() {
@@ -928,17 +950,16 @@
 
         return [
           `场地费：${formatWholeYuan(result.courtFee)}元（共${formatInputNumber(result.durationHours)}小时）`
-            + (couponPanel.hidden ? "" : `+${formatMoney(result.activityFee)}元（优先报名）=${formatMoney(result.courtFee + result.activityFee)}元`),
+            + (result.activityFee < 0.005 ? "" : `+${formatMoney(result.activityFee)}元（优先报名）=${formatMoney(result.courtFee + result.activityFee)}元`),
           ballFeeLine,
         ].join("\n");
       }
 
       function render() {
-        // 收起时保留优惠设置，启用时按实际人数限制滚轮。
+        // 滚轮停稳后再限制优惠人数，避免滑动过程中覆盖已选人数。
         const previewing = gesture?.active && !gesture.settled;
-        if (!couponPanel.hidden && !previewing) {
+        if (!previewing) {
           couponControls.forEach((control) => {
-            if (!control.dataset.limit) return;
             const limit = document.getElementById(control.dataset.limit).value;
             if (control.dataset.wheelMax === limit) return;
             control.dataset.wheelMax = limit;
@@ -946,7 +967,7 @@
           });
         }
         const values = collectInput();
-        values.couponEnabled = !couponPanel.hidden;
+        values.couponEnabled = true;
         if (!previewing) saveCachedInputs();
         const validationError = validateInput(values);
         const result = calculator.calculate(values);
@@ -983,13 +1004,8 @@
         elements.resultSection.hidden = false;
         elements.shareResults.hidden = false;
         elements.resultNote.hidden = true;
-        elements.maleShare.textContent = result.maleShare === null ? "—" : `¥${formatMoney(result.maleShare)}`;
-        elements.femaleShare.textContent = result.femaleShare === null ? "—" : `¥${formatMoney(result.femaleShare)}`;
-
-        for (const key of ["maleDiscount", "femaleDiscount"]) {
-          elements[key].hidden = couponPanel.hidden;
+        for (const key of ["maleShare", "femaleShare", "maleDiscount", "femaleDiscount"]) {
           elements[key].textContent = result[key] === null ? "—" : "¥" + formatMoney(result[key]);
-          elements[key].setAttribute("aria-label", "优惠价 " + elements[key].textContent);
         }
 
         const output = buildOutputText(result);
@@ -1069,14 +1085,78 @@
           helper.remove();
         }
 
-        window.clearTimeout(copyTimer);
-        elements.copyButton.classList.add("is-copied");
-        elements.copyButton.setAttribute("aria-label", "已复制");
-        elements.formStatus.textContent = "结算文本已复制";
-        copyTimer = window.setTimeout(() => {
-          elements.copyButton.classList.remove("is-copied");
-          elements.copyButton.setAttribute("aria-label", "复制结算文本");
-        }, 1600);
+        showCopied(elements.copyButton);
+      }
+
+      function showCopied(button) {
+        clearTimeout(copyTimers.get(button));
+        button.classList.add("is-copied");
+        button.setAttribute("aria-label", "已复制");
+        elements.formStatus.textContent = button.title.slice(2) + "已复制";
+        copyTimers.set(button, setTimeout(() => {
+          button.classList.remove("is-copied");
+          button.setAttribute("aria-label", button.title);
+        }, 1600));
+      }
+
+      function copySummary() {
+        const summary = document.querySelector("#summary");
+        const bounds = summary.getBoundingClientRect();
+        const canvas = document.createElement("canvas");
+        const padding = 14;
+        const scale = 3;
+        canvas.width = Math.ceil((bounds.width + 2 * padding) * scale);
+        canvas.height = Math.ceil((bounds.height + 2 * padding) * scale);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "white";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        ctx.translate(padding - bounds.left, padding - bounds.top);
+
+        // 按页面实际位置绘制字段和价格，页面滚动时也能保留完整内容。
+        const fields = ".field > span:first-child, .wheel-viewport, input[type=number], .share-item > *, .result-note";
+        for (const node of summary.querySelectorAll(fields)) {
+          const rect = node.getBoundingClientRect();
+          if (!rect.width) continue;
+          const style = getComputedStyle(node);
+          const price = node.matches("input");
+          const centered = node.matches(".wheel-viewport");
+          if (price || centered) {
+            ctx.strokeStyle = style.borderColor;
+            ctx.beginPath();
+            ctx.roundRect(rect.x + 0.5, rect.y + 0.5, rect.width - 1, rect.height - 1, 6);
+            ctx.stroke();
+          }
+
+          const right = node.matches("strong");
+          ctx.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+          ctx.fillStyle = price && !node.value ? "#a5a5a5" : style.color;
+          ctx.textBaseline = "middle";
+          ctx.textAlign = centered ? "center" : right ? "right" : "left";
+          const x = centered ? rect.x + rect.width / 2 : right ? rect.right : rect.x;
+          const label = price ? node.value || node.placeholder : node.textContent;
+          ctx.fillText(label, x + (price ? 13 : 0), rect.y + rect.height / 2, rect.width - (price ? 20 : 0));
+        }
+
+        const result = elements.resultSection.getBoundingClientRect();
+        const divider = elements.shareResults.lastElementChild.getBoundingClientRect();
+        ctx.fillStyle = getComputedStyle(elements.resultSection).borderTopColor;
+        ctx.fillRect(result.x, result.y, result.width, 1);
+        ctx.fillStyle = getComputedStyle(elements.shareResults.lastElementChild).borderLeftColor;
+        ctx.fillRect(divider.x, divider.y, 1, divider.height);
+
+        function preview() {
+          const dialog = document.querySelector("#imagePreview");
+          dialog.querySelector("img").src = canvas.toDataURL();
+          dialog.showModal();
+        }
+
+        if (!navigator.clipboard?.write || !window.ClipboardItem) return preview();
+
+        // 在点击事件内发起写入，保留 Safari 所需的用户手势。
+        const png = new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        navigator.clipboard.write([new ClipboardItem({ "image/png": png })])
+          .then(() => showCopied(copyImage), preview);
       }
 
       inputs.forEach((input) => {
@@ -1104,7 +1184,7 @@
           const scale = Math.max(0, Math.cos(angle));
           const y = Math.sin(angle) * ROW_HEIGHT / 0.46;
           const label = index === selected ? value : index * g.step;
-          row.textContent = index < g.min || index > g.max ? "" : label + (g.control.dataset.unit || "");
+          row.textContent = index < g.min || index > g.max ? "" : wheelLabel(g.control, label);
           row.style.transform = "translateY(" + y + "px) scale(" + (0.7 + scale * 0.3) + "," + scale + ")";
           row.style.opacity = Math.max(0, 1 - Math.abs(offset) / 3) ** 1.6;
         });
@@ -1278,11 +1358,8 @@
       });
 
       window.addEventListener("blur", () => finishGesture(true));
-      couponToggle.addEventListener("click", () => {
-        couponPanel.hidden = !couponPanel.hidden;
-        couponToggle.setAttribute("aria-expanded", String(!couponPanel.hidden));
-        render();
-      });
+      copyImage.innerHTML = elements.copyButton.innerHTML;
+      copyImage.addEventListener("click", copySummary);
 
       form.addEventListener("submit", (event) => event.preventDefault());
       elements.copyButton.addEventListener("click", copyOutput);
@@ -1294,8 +1371,6 @@
 
       window.addEventListener("pageshow", (event) => {
         if (!event.persisted) return;
-        couponPanel.hidden = true;
-        couponToggle.setAttribute("aria-expanded", "false");
         form.reset();
         restoreCachedInputs();
         syncWheelDisplays();
