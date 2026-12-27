@@ -418,6 +418,19 @@
       line-height: 1.45;
     }
 
+    .gap-setting {
+      grid-template-columns: auto 88px auto;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .gap-setting input {
+      padding: 0 8px;
+      text-align: center;
+    }
+
     .output-section {
       margin-top: 10px;
       overflow: hidden;
@@ -689,6 +702,14 @@
       <span class="visually-hidden" id="formStatus" role="status" aria-live="polite"></span>
     </section>
 
+    <label class="field gap-setting" for="genderGap">
+      <span>女比男少</span>
+      <span class="input-shell">
+        <input id="genderGap" name="genderGap" form="calculatorForm" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" autocomplete="off" aria-describedby="formStatus">
+      </span>
+      <span>元</span>
+    </label>
+
     <div id="wheelPopup" aria-hidden="true" hidden>
       <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
     </div>
@@ -757,7 +778,7 @@
         // 按折后支付比例折算人数，反推原价，使实收覆盖场地费和球费。
         const maleWeight = maleCount - men * rate;
         const femaleWeight = femaleCount - women * rate;
-        const gap = maleCount && femaleCount ? GENDER_GAP : 0;
+        const gap = maleCount && femaleCount ? Math.max(0, toAmount(input.genderGap ?? GENDER_GAP)) : 0;
         const baseShare = (total - gap * maleWeight) / (maleWeight + femaleWeight);
 
         if (baseShare < -0.000001) {
@@ -797,6 +818,7 @@
       const PREVIOUS_CACHE_KEY = "badminton-calculator:inputs:v2";
       const LEGACY_BALL_PRICE_KEY = "badminton-calculator:ball-prices:v1";
       const LEGACY_CACHE_KEY = "badminton-calculator:v1";
+      form.elements.genderGap.defaultValue = calculator.GENDER_GAP.toFixed(2);
       const inputs = Array.from(form.elements);
       const wheelControls = Array.from(document.querySelectorAll("[data-wheel-control]"));
       const integerFields = new Set(["maleCount", "femaleCount", "ball1Count", "ball2Count"]);
@@ -1011,7 +1033,7 @@
           elements.resultSection.hidden = false;
           elements.shareResults.hidden = true;
           elements.resultNote.hidden = false;
-          elements.resultNote.textContent = "当前总价不足以覆盖 ¥3.50 的男女差额。";
+          elements.resultNote.textContent = `当前总价不足以覆盖 ¥${formatMoney(values.genderGap)} 的男女差额。`;
           elements.formStatus.textContent = "当前总价不足以覆盖男女差额";
           setOutput("");
           return;

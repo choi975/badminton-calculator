@@ -211,4 +211,19 @@ for (const couponRate of [10, 20, 30, 40, 50]) {
   closeTo(r.femaleDiscount, 35);
 }
 
+{
+  const input = { maleCount: 1, femaleCount: 1, courtDuration: 3 };
+  const equal = calculate({ ...input, genderGap: 0 });
+  closeTo(equal.maleShare, 35);
+  closeTo(equal.femaleShare, 35);
+
+  const mixed = calculate({
+    ...input, genderGap: 4.25, couponEnabled: true, couponFemale: 1, couponRate: 10,
+  });
+  closeTo(mixed.maleShare - mixed.femaleShare, 4.25);
+  closeTo(mixed.maleShare + mixed.femaleDiscount, 70);
+  assert.equal(calculate({ ...input, genderGap: 71 }).status, "invalid");
+  closeTo(calculate({ ...input, femaleCount: 0, genderGap: 71 }).maleShare, 70);
+}
+
 console.log("All calculator tests passed.");
