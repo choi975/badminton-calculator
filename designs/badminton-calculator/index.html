@@ -74,10 +74,9 @@
 
     .app {
       width: min(100%, 440px);
-      /* 给 iPhone 状态栏下方的渐变区留白，首行文字和复制图标随内容一起下移。 */
-      --top-inset: env(safe-area-inset-top, 0px);
+      /* iPhone 主屏幕模式下安全区可能为 0，额外保留 52px 避开顶部模糊区。 */
       padding:
-        calc(var(--top-inset) + clamp(12px, var(--top-inset), 40px))
+        calc(env(safe-area-inset-top, 0px) + 52px)
         max(12px, env(safe-area-inset-right))
         max(6px, env(safe-area-inset-bottom))
         max(12px, env(safe-area-inset-left));
