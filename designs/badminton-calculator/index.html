@@ -598,7 +598,7 @@
     }
     #mode { font-size: 13px; height: 34px; padding: 0 10px; touch-action: none; }
     #mode[aria-pressed="false"] { background: #e3f5ed; color: #006544; }
-    #testControls[hidden] { display: none; }
+    #testControls[hidden], .forecast[hidden] { display: none; }
     #testControls { font-size: 12px; color: #984200; }
     #testControls button { height: 32px; padding: 0 6px; background: #fff0d8; }
     .courts {
@@ -796,7 +796,7 @@
     </div>
     <section class="courts" aria-label="场地开关">
       <div class="metric">累计时长<b id="elapsed"></b></div>
-      <div class="metric">预计时长<b id="projected"></b></div>
+      <div class="metric"><span id="durationLabel">预计时长</span><b id="projected"></b></div>
       <div class="metric">开启场地<b id="activeCount"></b></div>
     </section>
     <section class="forecast" aria-label="22点预测">
@@ -863,7 +863,10 @@
           times[id] = seconds;
           elapsed += seconds;
         }
-        const remaining = active * Math.max(0, END - second);
+        if (second >= END) {
+          return { elapsed, active, times, projected: null, reserve: 0, price: null };
+        }
+        const remaining = active * (END - second);
         const projected = elapsed + remaining;
         // 广羽近 30 天的历史均值，首小时逐步过渡到当晚实测耗球速度。
         const used = values.ball1Count + values.ball2Count;
@@ -1676,7 +1679,11 @@
           button.lastChild.textContent = Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0");
         }
         document.querySelector("#elapsed").textContent = (Math.round(stats.elapsed / 360) / 10).toFixed(1) + " 小时";
-        document.querySelector("#projected").textContent = (Math.round(stats.projected / 360) / 10).toFixed(1) + " 小时";
+        const closed = second >= calculator.END;
+        document.querySelector(".forecast").hidden = closed;
+        document.querySelector("#durationLabel").textContent = closed ? "计费时长" : "预计时长";
+        const hours = closed ? values.courtDuration : Math.round(stats.projected / 360) / 10;
+        document.querySelector("#projected").textContent = hours.toFixed(1) + " 小时";
         document.querySelector("#activeCount").textContent = stats.active + " 块";
         document.querySelector("#reserve").textContent = stats.reserve;
         price.textContent = formatMoney(stats.price);

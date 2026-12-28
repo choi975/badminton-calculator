@@ -284,10 +284,15 @@ for (const [hours, expected] of [[4.8, 5], [5.2, 5], [5.3, 5.5], [5.7, 5.5], [5.
   assert.equal(stats.reserve, 12);
   closeTo(stats.price, calculate({ ...values, courtDuration: 9, ball1Count: 16 }).maleShare);
   for (const id of COURTS.slice(3)) toggleCourt(courts, id, 0);
-  const closed = forecast(courts, END + 600, values);
-  assert.equal(closed.elapsed, 27 * 3600);
-  assert.equal(closed.active, 0);
-  assert.equal(closed.reserve, 0);
+  assert.ok(forecast(courts, END - 1, values).price > 0);
+  for (const second of [END, END + 600]) {
+    const closed = forecast(courts, second, values);
+    assert.equal(closed.elapsed, 27 * 3600);
+    assert.equal(closed.active, 0);
+    assert.equal(closed.reserve, 0);
+    assert.equal(closed.price, null);
+    assert.equal(closed.projected, null);
+  }
 }
 
 console.log("All calculator tests passed.");
