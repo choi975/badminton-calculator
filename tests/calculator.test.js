@@ -40,9 +40,9 @@ function closeTo(actual, expected, epsilon = 1e-9) {
   closeTo(result.courtFee, 70);
   closeTo(result.ballFee, 130);
   closeTo(result.total, 200);
-  closeTo(result.maleShare, 35.083333333333336);
-  closeTo(result.femaleShare, 31.583333333333336);
-  closeTo(result.maleShare - result.femaleShare, GENDER_GAP);
+  closeTo(result.maleShare, 125 / 3);
+  closeTo(result.femaleShare, 25);
+  closeTo(result.automaticGap, 50 / 3);
   closeTo(result.maleShare * result.maleCount + result.femaleShare * result.femaleCount, result.total);
 }
 
@@ -192,8 +192,9 @@ for (const couponRate of [10, 20, 30, 40, 50]) {
       maleCount: 4, femaleCount: 2, courtDuration: 3.5, ball1Count: 5, ball1Price: 12,
       couponEnabled: true, couponMale: men, couponFemale: women, couponRate,
     });
-    closeTo(r.maleShare - r.femaleShare, 3.5);
-    closeTo(r.femaleDiscount, (r.maleShare - 3.5) * (1 - couponRate / 100));
+    assert.ok(r.femaleShare <= 25);
+    closeTo(r.maleShare - r.femaleShare, r.automaticGap ?? GENDER_GAP);
+    closeTo(r.femaleDiscount, r.femaleShare * (1 - couponRate / 100));
     closeTo(r.maleDiscount, r.maleShare * (1 - couponRate / 100));
     closeTo((4 - men) * r.maleShare + men * r.maleDiscount
       + (2 - women) * r.femaleShare + women * r.femaleDiscount, 142);
@@ -207,23 +208,33 @@ for (const couponRate of [10, 20, 30, 40, 50]) {
     couponFemale: 5, couponMale: 3, couponRate: 50,
   });
   assert.equal(r.maleDiscount, null);
-  closeTo(r.femaleShare, 70);
-  closeTo(r.femaleDiscount, 35);
+  closeTo(r.femaleShare, 25);
+  closeTo(r.femaleDiscount, 12.5);
+  closeTo(r.shortfall, 45);
 }
 
 {
-  const input = { maleCount: 1, femaleCount: 1, courtDuration: 3 };
+  const input = { maleCount: 1, femaleCount: 1, courtDuration: 2 };
+  const normal = calculate(input);
+  closeTo(normal.maleShare, 27);
+  closeTo(normal.femaleShare, 20);
+  const boundary = calculate({ ...input, ball1Count: 1, ball1Price: 10 });
+  closeTo(boundary.femaleShare, 25);
+  assert.equal(boundary.automaticGap, null);
+  const capped = calculate({ ...input, genderGap: 0, courtDuration: 6 });
+  closeTo(capped.automaticGap, 90);
+  closeTo(capped.femaleShare, 25);
   const equal = calculate({ ...input, genderGap: 0 });
-  closeTo(equal.maleShare, 35);
-  closeTo(equal.femaleShare, 35);
+  closeTo(equal.maleShare, 23.5);
+  closeTo(equal.femaleShare, 23.5);
 
   const mixed = calculate({
     ...input, genderGap: 4.25, couponEnabled: true, couponFemale: 1, couponRate: 10,
   });
   closeTo(mixed.maleShare - mixed.femaleShare, 4.25);
-  closeTo(mixed.maleShare + mixed.femaleDiscount, 70);
+  closeTo(mixed.maleShare + mixed.femaleDiscount, 47);
   assert.equal(calculate({ ...input, genderGap: 71 }).status, "invalid");
-  closeTo(calculate({ ...input, femaleCount: 0, genderGap: 71 }).maleShare, 70);
+  closeTo(calculate({ ...input, femaleCount: 0, genderGap: 71 }).maleShare, 47);
 }
 
 console.log("All calculator tests passed.");
