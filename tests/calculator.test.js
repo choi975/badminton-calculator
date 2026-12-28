@@ -237,4 +237,44 @@ for (const couponRate of [10, 20, 30, 40, 50]) {
   closeTo(calculate({ ...input, femaleCount: 0, genderGap: 71 }).maleShare, 47);
 }
 
+const { clock, COURTS, END, toggleCourt, forecast, billingHours } = sandbox.BadmintonCalculator;
+const booking = { maleCount: 7, femaleCount: 6, ball1Count: 6, ball1Price: 11.9, ball2Count: 0 };
+
+assert.equal(clock(Date.parse("2026-12-28T11:00Z")).second, 0);
+assert.equal(clock(Date.parse("2026-12-28T16:00Z")).day, "2026-12-29");
+for (const [hours, expected] of [[4.8, 5], [5.2, 5], [5.3, 5.5], [5.7, 5.5], [5.8, 6]]) {
+  closeTo(billingHours(hours * 3600), expected);
+}
+
+{
+  const courts = {};
+  toggleCourt(courts, 1, -600);
+  assert.equal(forecast(courts, -300, booking).elapsed, 0);
+  assert.equal(forecast(courts, 0, booking).reserve, 7);
+  toggleCourt(courts, 1, 300);
+  toggleCourt(courts, 1, 600);
+  toggleCourt(courts, 2, 900);
+  toggleCourt(courts, 3, 901);
+  const stats = forecast(courts, 1200, booking);
+  assert.equal(stats.times[1], 900);
+  assert.equal(stats.times[2], 1200);
+  assert.equal(stats.times[3], 299);
+}
+
+{
+  const courts = {};
+  for (const id of [11, 12, 13]) toggleCourt(courts, id, 0);
+  const values = { ...booking, ball1Count: 4, ball2Count: 2, ball2Price: 13,
+    couponEnabled: true, couponRate: 10, couponMale: 2 };
+  const stats = forecast(courts, 3600, values);
+  assert.equal(stats.projected, 9 * 3600);
+  assert.equal(stats.reserve, 12);
+  closeTo(stats.price, calculate({ ...values, courtDuration: 9, ball1Count: 16 }).maleShare);
+  for (const id of COURTS.slice(3)) toggleCourt(courts, id, 0);
+  const closed = forecast(courts, END + 600, values);
+  assert.equal(closed.elapsed, 27 * 3600);
+  assert.equal(closed.active, 0);
+  assert.equal(closed.reserve, 0);
+}
+
 console.log("All calculator tests passed.");

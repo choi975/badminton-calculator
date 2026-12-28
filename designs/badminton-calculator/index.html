@@ -57,7 +57,7 @@
       top: 0;
       left: 0;
       right: 0;
-      height: max(12px, calc(env(safe-area-inset-top, 0px) + 4px));
+      height: env(safe-area-inset-top, 0px);
       background-color: var(--paper);
       background: var(--paper);
       backdrop-filter: none;
@@ -75,9 +75,9 @@
     .app {
       width: min(100%, 440px);
       padding:
-        calc(env(safe-area-inset-top, 0px) * 1.7 + 16px)
+        calc(env(safe-area-inset-top, 0px) + 6px)
         max(12px, env(safe-area-inset-right))
-        max(16px, env(safe-area-inset-bottom))
+        max(6px, env(safe-area-inset-bottom))
         max(12px, env(safe-area-inset-left));
       margin: 0 auto;
     }
@@ -558,6 +558,82 @@
       }
     }
 
+    .app {
+      font-variant-numeric: tabular-nums;
+    }
+    #calculatorForm { gap: 6px; }
+    .field { gap: 2px; }
+    .balls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .balls input { padding: 0 4px; text-align: center; }
+    .wheel-viewport, .input-shell input { height: clamp(34px, 5.4svh, 44px); }
+    #courtDurationWheel[aria-disabled="true"] { background: #f3f6f5; cursor: default; }
+    .result-section { margin-top: 6px; padding-top: 4px; }
+    .share-item { padding: 0; line-height: 1.32; }
+    .output-section { margin-top: 5px; }
+    .output-header { padding-block: 0; }
+    .output-header .copy-button { height: 34px; }
+    #settlementText { padding: 4px 9px; font-size: 12px; line-height: 1.45; }
+    .settings, #testControls, .forecast {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin: 7px 0;
+    }
+    .gap-setting { grid-template-columns: auto 64px auto; margin: 0; gap: 5px; }
+    .gap-setting input { height: 34px; padding: 0 2px; }
+    .settings button, #testControls button, .court {
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: #eff2f1;
+      color: var(--ink);
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      cursor: pointer;
+    }
+    #mode { font-size: 13px; height: 34px; padding: 0 10px; touch-action: none; }
+    #mode[aria-pressed="false"] { background: #e3f5ed; color: #006544; }
+    #testControls[hidden] { display: none; }
+    #testControls { font-size: 12px; color: #984200; }
+    #testControls button { height: 32px; padding: 0 6px; background: #fff0d8; }
+    .courts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr) 1.3fr;
+      gap: 6px;
+    }
+    .court {
+      height: clamp(44px, 7.4svh, 62px);
+      font-weight: 650;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+    .court small { display: block; font-size: 11px; font-weight: 500; color: #59635f; }
+    .court[aria-pressed="true"] { background: #007951; color: white; }
+    .court[aria-pressed="true"] small { color: white; }
+    .court:active { transform: scale(.96); }
+    .metric { align-self: center; text-align: center; color: #59635f; font-size: 12px; }
+    .metric b { display: block; color: var(--ink); font-size: 16px; }
+    .forecast {
+      margin-bottom: 0;
+      padding: 6px 0;
+      border-radius: 9px;
+      background: #f1f6f4;
+      text-align: center;
+      font-size: 12px;
+    }
+    .forecast > div { width: 50%; }
+    .forecast > div + div { border-left: 1px solid #ccd8d3; }
+    .forecast b { font-size: 23px; font-weight: 600; color: black; line-height: 1.25; }
+    #predictedPrice.over { color: #ce1717; font-weight: 800; }
+    @media (max-height: 670px) {
+      .settings, .forecast, #testControls { margin-block: 4px; }
+      .court { height: 44px; }
+      .forecast { padding: 3px 0; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *,
       *::before,
@@ -591,8 +667,8 @@
           </div>
           <div class="field">
             <span id="courtDurationLabel">场地时长</span>
-            <div class="wheel-control" data-wheel-control data-wheel-target="courtDuration" data-wheel-max="24" data-wheel-toggle-half="true">
-              <div class="wheel-viewport" id="courtDurationWheel" role="spinbutton" tabindex="0" aria-labelledby="courtDurationLabel" aria-description="点击中间数字可切换整点或半小时" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0"></div>
+            <div class="wheel-control" data-wheel-control data-wheel-target="courtDuration" data-wheel-max="27" data-wheel-toggle-half="true">
+              <div class="wheel-viewport" id="courtDurationWheel" role="spinbutton" tabindex="0" aria-labelledby="courtDurationLabel" aria-valuemin="0" aria-valuemax="27" aria-valuenow="0"></div>
               <input id="courtDuration" name="courtDuration" type="hidden" value="0">
             </div>
           </div>
@@ -622,9 +698,9 @@
           </div>
         </section>
 
-        <div class="field-grid">
+        <div class="field-grid balls">
           <label class="field ball-price-field" for="ball1Price">
-            <span>亚3单价（元）</span>
+            <span>亚3单价</span>
             <span class="input-shell">
               <input id="ball1Price" name="ball1Price" type="number" value="11.9" min="0" step="0.01" inputmode="decimal" placeholder="0" autocomplete="off" data-cache-price aria-describedby="formStatus">
             </span>
@@ -636,11 +712,8 @@
               <input id="ball1Count" name="ball1Count" type="hidden" value="0">
             </div>
           </div>
-        </div>
-
-        <div class="field-grid">
           <label class="field ball-price-field" for="ball2Price">
-            <span>YY05单价（元）</span>
+            <span>YY05单价</span>
             <span class="input-shell">
               <input id="ball2Price" name="ball2Price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" autocomplete="off" data-cache-price aria-describedby="formStatus">
             </span>
@@ -702,13 +775,32 @@
       <span class="visually-hidden" id="formStatus" role="status" aria-live="polite"></span>
     </section>
 
-    <label class="field gap-setting" for="genderGap">
-      <span id="gapLabel">女比男少</span>
-      <span class="input-shell">
-        <input id="genderGap" name="genderGap" form="calculatorForm" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" autocomplete="off" aria-describedby="formStatus">
-      </span>
-      <span>元</span>
-    </label>
+    <div class="settings">
+      <label class="field gap-setting" for="genderGap">
+        <span id="gapLabel">女比男少</span>
+        <span class="input-shell">
+          <input id="genderGap" name="genderGap" form="calculatorForm" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0" autocomplete="off" aria-describedby="formStatus">
+        </span>
+        <span>元</span>
+      </label>
+      <button id="mode" title="单击切换场地时长模式，长按两秒进入测试">时长 · 自动</button>
+    </div>
+    <div id="testControls" hidden>
+      <strong id="testTime"></strong>
+      <button data-minutes="5">+5分</button>
+      <button data-minutes="15">+15分</button>
+      <button data-minutes="60">+1小时</button>
+      <button id="exitTest">退出</button>
+    </div>
+    <section class="courts" aria-label="场地开关">
+      <div class="metric">累计时长<b id="elapsed"></b></div>
+      <div class="metric">预计时长<b id="projected"></b></div>
+      <div class="metric">开启场地<b id="activeCount"></b></div>
+    </section>
+    <section class="forecast" aria-label="22点预测">
+      <div>预计男生原价<br><b id="predictedPrice">—</b> 元</div>
+      <div>建议留球<br><b id="reserve">—</b> 颗</div>
+    </section>
 
     <div id="wheelPopup" aria-hidden="true" hidden>
       <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
@@ -725,6 +817,63 @@
       const COURT_RATE_PER_HOUR = 70 / 3;
       const GENDER_GAP = 7;
       const FEMALE_CAP = 25;
+      const COURTS = [11, 12, 13, 6, 7, 8, 1, 2, 3];
+      const END = 3 * 3600;
+
+      // 以北京时间 19:00 为零点。只保存已结束的秒数和当前段的起点。
+      function clock(now) {
+        const local = new Date(now + 8 * 3600000);
+        return {
+          day: local.toISOString().slice(0, 10),
+          second: Math.floor(local.getTime() / 1000) % 86400 - 19 * 3600,
+        };
+      }
+
+      function toggleCourt(courts, id, second) {
+        const court = courts[id] ??= { elapsed: 0, start: null };
+        if (court.start !== null) {
+          court.elapsed += Math.max(0, Math.min(second, END) - court.start);
+          court.start = null;
+        } else if (second < END) {
+          court.start = !court.used && second <= 900 ? 0 : Math.max(0, second);
+          court.used = true;
+        }
+      }
+
+      function billingHours(seconds) {
+        const tenths = Math.round(seconds / 360);
+        return Math.round(tenths / 5) / 2;
+      }
+
+      function forecast(courts, second, values) {
+        let elapsed = 0;
+        let active = 0;
+        const times = {};
+        for (const id of COURTS) {
+          const court = courts[id];
+          let seconds = court?.elapsed ?? 0;
+          if (court?.start != null) {
+            seconds += Math.max(0, Math.min(second, END) - court.start);
+            if (second < END) active++;
+          }
+          times[id] = seconds;
+          elapsed += seconds;
+        }
+        const remaining = active * Math.max(0, END - Math.max(0, second));
+        const projected = elapsed + remaining;
+        // 广羽近 30 天的历史均值，首小时逐步过渡到当晚实测耗球速度。
+        const used = values.ball1Count + values.ball2Count;
+        const weight = elapsed ? Math.min(1, Math.max(0, second / 3600)) : 0;
+        const actualRate = elapsed ? used * 3600 / elapsed : 0;
+        const rate = 2.24 * (1 - weight) + actualRate * weight;
+        const reserve = Math.ceil(rate * remaining / 3600 - 1e-9) || 0;
+        const estimate = calculate({
+          ...values,
+          courtDuration: billingHours(projected),
+          ball1Count: values.ball1Count + reserve,
+        });
+        return { elapsed, projected, active, times, reserve, price: projected ? estimate.maleShare : null };
+      }
 
       function toAmount(value) {
         const number = Number(value);
@@ -811,6 +960,7 @@
       return {
         COURT_RATE_PER_HOUR,
         GENDER_GAP,
+        COURTS, END, clock, toggleCourt, billingHours, forecast,
         calculate,
       };
     });
@@ -911,12 +1061,11 @@
       }
 
       function setOutput(value) {
+        if (currentOutput === value && elements.settlementText.style.height) return;
         currentOutput = value;
         elements.settlementText.value = value;
-        elements.settlementText.style.height = "64px";
-        if (elements.settlementText.scrollHeight > 64) {
-          elements.settlementText.style.height = elements.settlementText.scrollHeight + "px";
-        }
+        elements.settlementText.style.height = "44px";
+        elements.settlementText.style.height = elements.settlementText.scrollHeight + "px";
         elements.copyButton.disabled = !value;
         elements.copyButton.classList.remove("is-copied");
         elements.copyButton.setAttribute("aria-label", value ? "复制结算文本" : "暂无可复制内容");
@@ -958,14 +1107,13 @@
         const min = getWheelMin(control);
         const max = getWheelMax(control);
         const step = hasHalfHour(control, Number(value)) ? 0.5 : getWheelStep(control);
-        const limit = allowsHalfHour(control) ? max + 0.5 : max;
-        const next = Math.max(min, Math.min(limit, Math.round((Number(value) || 0) / step) * step));
+        const next = Math.max(min, Math.min(max, Math.round((Number(value) || 0) / step) * step));
         const label = wheelLabel(control, next);
 
         target.value = String(next);
         viewport.textContent = label;
         viewport.setAttribute("aria-valuemin", min);
-        viewport.setAttribute("aria-valuemax", limit);
+        viewport.setAttribute("aria-valuemax", max);
         viewport.setAttribute("aria-valuenow", next);
         viewport.setAttribute("aria-valuetext", label);
       }
@@ -1006,7 +1154,7 @@
         ].join("\n");
       }
 
-      function render() {
+      function render({ persist = true } = {}) {
         // 滚轮停稳后再限制优惠人数，避免滑动过程中覆盖已选人数。
         const previewing = gesture?.active && !gesture.settled;
         if (!previewing) {
@@ -1017,9 +1165,11 @@
             setWheelValue(control, control.querySelector("input").value);
           });
         }
+        const time = currentTime();
         const values = collectInput();
         values.couponEnabled = true;
-        if (!previewing) saveCachedInputs();
+        renderCourts(time, values);
+        if (persist && !previewing && !testing) saveCachedInputs();
         const validationError = validateInput(values);
         const result = calculator.calculate(values);
         const automatic = result.automaticGap != null && !validationError;
@@ -1329,6 +1479,7 @@
       }
 
       function startWheel(control, event) {
+        if (control === durationControl && !session.manual) return;
         if (!event.isPrimary || event.button !== 0 || (gesture && gesture.id !== null)) return;
         event.preventDefault();
         const viewport = control.querySelector(".wheel-viewport");
@@ -1406,6 +1557,7 @@
         }
 
         viewport.addEventListener("keydown", (event) => {
+          if (control === durationControl && !session.manual) return;
           const keyDelta = {
             ArrowUp: 1,
             ArrowRight: 1,
@@ -1429,6 +1581,7 @@
 
         if (allowsHalfHour(control)) {
           viewport.addEventListener("keydown", (event) => {
+            if (!session.manual) return;
             if (event.key !== "Enter" && event.key !== " ") return;
             event.preventDefault();
             toggleHalfHour(control);
@@ -1444,13 +1597,162 @@
       form.addEventListener("submit", (event) => event.preventDefault());
       elements.copyButton.addEventListener("click", copyOutput);
 
+      const COURT_KEY = "badminton-calculator:courts:v1";
+      const durationControl = form.elements.courtDuration.parentElement;
+      const durationWheel = document.querySelector("#courtDurationWheel");
+      const mode = document.querySelector("#mode");
+      const testControls = document.querySelector("#testControls");
+      const price = document.querySelector("#predictedPrice");
+      const metrics = document.querySelectorAll(".metric");
+      const buttons = {};
+      let session = readCachedValue(COURT_KEY);
+      let testing = null;
+
+      function saveCourts() {
+        if (testing) return;
+        try {
+          localStorage.setItem(COURT_KEY, JSON.stringify(session));
+        } catch {
+          // Safari 禁用存储时仍可在当前页计时。
+        }
+      }
+
+      function currentTime() {
+        if (testing) return testing.second;
+        const { day, second } = calculator.clock(Date.now());
+        if (session?.day !== day) {
+          session = { day, manual: false, courts: {} };
+          saveCourts();
+        }
+        if (second >= calculator.END) {
+          let changed = false;
+          for (const id of calculator.COURTS) {
+            if (session.courts[id]?.start != null) {
+              calculator.toggleCourt(session.courts, id, second);
+              changed = true;
+            }
+          }
+          if (changed) saveCourts();
+        }
+        return second;
+      }
+
+      calculator.COURTS.forEach((id, index) => {
+        const button = document.createElement("button");
+        button.className = "court";
+        button.innerHTML = `${id}<small></small>`;
+        button.addEventListener("click", () => {
+          const second = currentTime();
+          calculator.toggleCourt(session.courts, id, second);
+          saveCourts();
+          render();
+        });
+        metrics[Math.floor(index / 3)].before(button);
+        buttons[id] = button;
+      });
+
+      function renderCourts(second, values) {
+        const stats = calculator.forecast(session.courts, second, values);
+        if (!session.manual) {
+          values.courtDuration = calculator.billingHours(stats.elapsed);
+          setWheelValue(durationControl, values.courtDuration);
+        }
+        durationWheel.setAttribute("aria-disabled", String(!session.manual));
+        mode.textContent = session.manual ? "时长 · 手动" : "时长 · 自动";
+        mode.setAttribute("aria-pressed", String(session.manual));
+        for (const id of calculator.COURTS) {
+          const button = buttons[id];
+          const minutes = Math.floor(stats.times[id] / 60);
+          const open = second < calculator.END && session.courts[id]?.start != null;
+          button.disabled = second >= calculator.END;
+          button.setAttribute("aria-pressed", String(open));
+          button.setAttribute("aria-label", `${id}号场，累计${minutes}分钟`);
+          button.lastChild.textContent = Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0");
+        }
+        document.querySelector("#elapsed").textContent = (Math.round(stats.elapsed / 360) / 10).toFixed(1) + " 小时";
+        document.querySelector("#projected").textContent = (Math.round(stats.projected / 360) / 10).toFixed(1) + " 小时";
+        document.querySelector("#activeCount").textContent = stats.active + " 块";
+        document.querySelector("#reserve").textContent = stats.reserve;
+        price.textContent = formatMoney(stats.price);
+        price.classList.toggle("over", Number(price.textContent.replaceAll(",", "")) > 30);
+        if (testing) {
+          const minutes = 19 * 60 + second / 60;
+          document.querySelector("#testTime").textContent =
+            "测试 " + Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0");
+        }
+      }
+
+      function toggleTest() {
+        if (testing) {
+          session = testing.session;
+          for (const input of inputs) input.value = testing.values[input.name];
+          configuredGap = testing.gap;
+          testing = null;
+        } else {
+          // 模拟期间所有输入和场地仅保存在内存中。
+          const values = Object.fromEntries(inputs.map(input => [input.name, input.value]));
+          testing = { session, values, gap: configuredGap, second: 0 };
+          session = { manual: false, courts: {} };
+        }
+        testControls.hidden = !testing;
+        couponControls.forEach(control => {
+          control.dataset.wheelMax = document.getElementById(control.dataset.limit).value;
+        });
+        syncWheelDisplays();
+        render();
+      }
+
+      let holdTimer;
+      let longPress = false;
+      mode.addEventListener("contextmenu", event => event.preventDefault());
+      mode.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        mode.setPointerCapture(event.pointerId);
+        longPress = false;
+        holdTimer = setTimeout(() => {
+          longPress = true;
+          toggleTest();
+        }, 2000);
+      });
+      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        mode.addEventListener(type, () => clearTimeout(holdTimer));
+      }
+      mode.addEventListener("click", event => {
+        if (longPress && event.detail) return;
+        currentTime();
+        session.manual = !session.manual;
+        saveCourts();
+        render();
+      });
+      document.querySelector("#exitTest").addEventListener("click", toggleTest);
+      for (const button of testControls.querySelectorAll("[data-minutes]")) {
+        button.addEventListener("click", () => {
+          testing.second = Math.min(calculator.END, testing.second + Number(button.dataset.minutes) * 60);
+          render();
+        });
+      }
+
+      // 以时间戳为准，锁屏或切换应用后直接补齐经过的时间。
+      function refreshClock() {
+        if (!testing && !document.hidden && !gesture) render({ persist: false });
+      }
+      function scheduleRefresh() {
+        setTimeout(() => {
+          refreshClock();
+          scheduleRefresh();
+        }, 10000 - Date.now() % 10000);
+      }
+      scheduleRefresh();
+      document.addEventListener("visibilitychange", refreshClock);
+
       form.reset();
       restoreCachedInputs();
       syncWheelDisplays();
       render();
 
       window.addEventListener("pageshow", (event) => {
-        if (!event.persisted) return;
+        if (!event.persisted || testing) return;
+        session = readCachedValue(COURT_KEY);
         form.reset();
         restoreCachedInputs();
         syncWheelDisplays();
