@@ -74,8 +74,10 @@
 
     .app {
       width: min(100%, 440px);
+      /* 给 iPhone 状态栏下方的渐变区留白，首行文字和复制图标随内容一起下移。 */
+      --top-inset: env(safe-area-inset-top, 0px);
       padding:
-        calc(env(safe-area-inset-top, 0px) + 6px)
+        calc(var(--top-inset) + clamp(12px, var(--top-inset), 40px))
         max(12px, env(safe-area-inset-right))
         max(6px, env(safe-area-inset-bottom))
         max(12px, env(safe-area-inset-left));
@@ -628,7 +630,7 @@
     .forecast > div + div { border-left: 1px solid #ccd8d3; }
     .forecast b { font-size: 23px; font-weight: 600; color: black; line-height: 1.25; }
     #predictedPrice.over { color: #ce1717; font-weight: 800; }
-    @media (max-height: 670px) {
+    @media (max-height: 760px) {
       .settings, .forecast, #testControls { margin-block: 4px; }
       .court { height: 44px; }
       .forecast { padding: 3px 0; }
