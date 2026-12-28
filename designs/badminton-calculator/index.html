@@ -669,8 +669,8 @@
           </div>
           <div class="field">
             <span id="courtDurationLabel">场地时长</span>
-            <div class="wheel-control" data-wheel-control data-wheel-target="courtDuration" data-wheel-max="27" data-wheel-toggle-half="true">
-              <div class="wheel-viewport" id="courtDurationWheel" role="spinbutton" tabindex="0" aria-labelledby="courtDurationLabel" aria-valuemin="0" aria-valuemax="27" aria-valuenow="0"></div>
+            <div class="wheel-control" data-wheel-control data-wheel-target="courtDuration" data-wheel-toggle-half="true">
+              <div class="wheel-viewport" id="courtDurationWheel" role="spinbutton" tabindex="0" aria-labelledby="courtDurationLabel" aria-valuemin="0" aria-valuenow="0"></div>
               <input id="courtDuration" name="courtDuration" type="hidden" value="0">
             </div>
           </div>
@@ -837,7 +837,9 @@
           court.elapsed += Math.max(0, Math.min(second, END) - court.start);
           court.start = null;
         } else if (second < END) {
-          court.start = !court.used && second <= 900 ? 0 : Math.max(0, second);
+          // 负值表示提前开场，只有 19:00 至 19:15 首开才回溯到整点。
+          const backdate = !court.used && second >= 0 && second <= 900;
+          court.start = backdate ? 0 : second;
           court.used = true;
         }
       }
@@ -861,7 +863,7 @@
           times[id] = seconds;
           elapsed += seconds;
         }
-        const remaining = active * Math.max(0, END - Math.max(0, second));
+        const remaining = active * Math.max(0, END - second);
         const projected = elapsed + remaining;
         // 广羽近 30 天的历史均值，首小时逐步过渡到当晚实测耗球速度。
         const used = values.ball1Count + values.ball2Count;
@@ -1601,6 +1603,8 @@
 
       const COURT_KEY = "badminton-calculator:courts:v1";
       const durationControl = form.elements.courtDuration.parentElement;
+      // 最长可从当天零点累计到 22:00，提前开场时总时长可能超过 27 小时。
+      durationControl.dataset.wheelMax = String(22 * calculator.COURTS.length);
       const durationWheel = document.querySelector("#courtDurationWheel");
       const mode = document.querySelector("#mode");
       const testControls = document.querySelector("#testControls");

@@ -249,16 +249,29 @@ for (const [hours, expected] of [[4.8, 5], [5.2, 5], [5.3, 5.5], [5.7, 5.5], [5.
 {
   const courts = {};
   toggleCourt(courts, 1, -600);
-  assert.equal(forecast(courts, -300, booking).elapsed, 0);
+  assert.equal(forecast(courts, -600, booking).reserve, 8);
+  const early = forecast(courts, -300, booking);
+  assert.equal(early.elapsed, 300);
+  assert.equal(early.projected, END + 600);
+  assert.equal(forecast(courts, 0, booking).elapsed, 600);
   assert.equal(forecast(courts, 0, booking).reserve, 7);
   toggleCourt(courts, 1, 300);
   toggleCourt(courts, 1, 600);
   toggleCourt(courts, 2, 900);
   toggleCourt(courts, 3, 901);
   const stats = forecast(courts, 1200, booking);
-  assert.equal(stats.times[1], 900);
+  assert.equal(stats.times[1], 1500);
   assert.equal(stats.times[2], 1200);
   assert.equal(stats.times[3], 299);
+}
+
+{
+  const courts = {};
+  for (const id of COURTS) toggleCourt(courts, id, -600);
+  assert.equal(billingHours(forecast(courts, END, booking).elapsed), 28.5);
+  toggleCourt(courts, 1, -300);
+  toggleCourt(courts, 1, -120);
+  assert.equal(forecast(courts, 0, booking).times[1], 420);
 }
 
 {
