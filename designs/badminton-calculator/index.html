@@ -706,12 +706,116 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+    #switchView {
+      color: #14664b;
+      margin: 0;
+      position: absolute;
+      right: -8px;
+      top: -5px;
+    }
+
+    #summary #switchView {
+      right: calc(33.333% - 5px);
+      top: -7px;
+      height: 32px;
+    }
+
+    #summary #switchView svg { height: 18px; }
+
+    #planner { color: #172f29; font-size: 15px; line-height: 1.4; }
+    #planner .trial { padding: 16px; text-align: center; }
+    #planner .trial button { color: #14664b; min-height: 44px; font-weight: bold; }
+    #planner h1, #planner h2, #planner figure { margin: 0 }
+    #planner h1, #planner .heading, #planner .stepper, #planner .legend, #planner .bench, #planner #courts { display: flex; align-items: center }
+    #planner h1 { position: relative; gap: 9px; font-size: 21px; margin-bottom: 15px }
+    #planner h2 { font-size: 17px }
+    #planner .panel {
+      border-radius: 20px;
+      background: white;
+      box-shadow: 0 2px 7px #17393208, 0 0 0 1px #163d3126;
+      overflow: hidden;
+    }
+    #planner .controls { background: #104739; color: white; padding: 14px 21px 12px; text-align: center }
+    #planner .controls label { font-size: 14px; color: #d8efe4 }
+    #planner .stepper { justify-content: space-between; margin: 3px 0 }
+    #planner button, #planner input { appearance: none; -webkit-appearance: none; font: inherit; border: 0; padding: 0; margin: 0 }
+    #planner button, #planner input[type=range] { cursor: pointer; touch-action: manipulation }
+    #planner button { color: inherit; background: transparent }
+    #planner button:disabled { opacity: .35; cursor: default }
+    #planner .stepper button {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: #ffffff19; border: 1px solid #ffffff40;
+      font: 28px/1 Arial;
+    }
+    #planner .stepper button:active { background: #ffffff40 }
+    #planner #count {
+      width: 2.3em; background: transparent; text-align: center;
+      color: #d4ff76; font: bold 54px/1.12 Arial;
+    }
+    #planner #slider {
+      display: block; width: 100%; height: 34px;
+      background: linear-gradient(to right, #d4ff76 var(--fill), #ffffff40 var(--fill)) center / 100% 5px no-repeat;
+    }
+    #planner #slider::-webkit-slider-thumb {
+      -webkit-appearance: none; background: #d4ff76; width: 23px; height: 23px;
+      border-radius: 50%; box-shadow: 0 1px 5px #0003;
+    }
+    #planner #slider::-moz-range-thumb { background: #d4ff76; width: 23px; height: 23px; border: none; border-radius: 50% }
+    #planner .limits, #planner .heading { display: flex; justify-content: space-between }
+    #planner .limits { font-size: 12px; color: #cee4da }
+    #planner .heading { margin: 21px 2px 10px }
+    #planner .hint, #planner .legend, #planner .columns { color: #62736d; font-size: 13px }
+    #planner .columns, #planner .option {
+      display: grid; grid-template-columns: 40% 30% 30%; align-items: center;
+      padding: 0 13px; text-align: center; width: 100%;
+    }
+    #planner .columns { height: 38px }
+    #planner .columns span:first-child, #planner .option span:first-child { text-align: left }
+    #planner .columns span:first-child { padding-left: 26px }
+    #planner .option {
+      height: 54px; font-size: 14px;
+      background: linear-gradient(#e9eeea,#e9eeea) top center / 92% 1px no-repeat;
+    }
+    #planner .option b { font-size: 19px; margin-right: 3px }
+    #planner .option.recommended { background: #e6f6df; color: #105a3d }
+    #planner .option[aria-pressed=true] { box-shadow: inset 0 0 0 2px #23825d; border-radius: 13px }
+    #planner .option span:first-child { display: flex; align-items: center; white-space: nowrap }
+    #planner .option span:first-child::before {
+      content: ""; width: 16px; height: 16px; margin-right: 9px;
+      border: 1px solid #bfcac4; border-radius: 50%;
+    }
+    #planner .option[aria-pressed=true] span:first-child::before {
+      background: #187753; border-color: #187753; box-shadow: inset 0 0 0 3px white;
+    }
+    #planner .option small {
+      background: #186a49; color: white;
+      border-radius: 6px; padding: 2px 6px; font-size: 11px; margin-left: 7px;
+    }
+    #planner .legend { gap: 6px }
+    #planner .legend i, #planner .bench i { width: 10px; height: 10px; border-radius: 50%; background: #ffb33d }
+    #planner .legend i:first-child { background: #d4ff76; border: 2px solid #17765a }
+    #planner .legend i:last-of-type { margin-left: 7px }
+    #planner #courts { padding: 17px 12px; flex-wrap: wrap; justify-content: center; gap: 17px 0 }
+    #planner figure { width: 25%; text-align: center }
+    #planner figure svg { display: block; width: 80%; max-width: 78px; margin: auto }
+    #planner .bench { height: 26px; gap: 4px; justify-content: center }
+    #planner figcaption { font-size: 12px; color: #53665f }
+    @media (max-width: 355px) {
+      #planner .columns, #planner .option { padding-inline: 8px }
+      #planner .option small { margin-left: 4px; padding-inline: 4px }
+    }
   </style>
 </head>
 <body>
   <div class="top-safe-cover" aria-hidden="true"></div>
   <main class="app" data-screen-label="羽毛球费用计算器">
     <div id="summary">
+      <button class="copy-button" id="switchView" type="button" aria-label="切换到订场助手" title="切换到订场助手">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 8h18l-5-5M21 15H3l5 5"></path>
+        </svg>
+      </button>
       <button class="copy-button" id="copyImage" type="button" aria-label="复制结算截图" title="复制结算截图"></button>
       <form id="calculatorForm" novalidate>
         <div class="field-grid field-grid--three">
@@ -896,6 +1000,65 @@
     <div id="wheelPopup" aria-hidden="true" hidden>
       <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
     </div>
+  </main>
+
+  <main class="app" id="planner" hidden>
+    <h1>
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect width="34" height="34" rx="10" fill="#104739"/>
+        <g transform="rotate(40 17 17)">
+          <path d="M12 20 7 8 Q10 4 14 7 Q17 3 20 7 Q24 4 27 8 L22 20Z" fill="#d4ff76"/>
+          <path d="M14 7 15.5 20 M20 7 18.5 20" stroke="#104739" stroke-width="1.4"/>
+          <path d="M12 21.5H22V23a5 5 0 0 1-10 0Z" fill="white"/>
+        </g>
+      </svg>
+      羽毛球订场助手
+    </h1>
+    <section class="panel trial" hidden>
+      <div id="rangeMessage"></div>
+      <button type="button" id="trial">用 20 人试算</button>
+    </section>
+    <div id="plans">
+      <section class="panel controls">
+        <label for="count">球局人数</label>
+        <div class="stepper">
+          <button id="minus" aria-label="减少一人">−</button>
+          <input id="count" inputmode="numeric" enterkeyhint="done" maxlength="2" value="20" autocomplete="off">
+          <button id="plus" aria-label="增加一人">+</button>
+        </div>
+        <input type="range" id="slider" min="6" max="50" value="20" aria-label="调整球局人数">
+        <div class="limits"><span>6 人</span><span>50 人</span></div>
+      </section>
+      <div class="heading">
+        <h2>订场方案</h2><span class="hint">场均 4～8 人</span>
+      </div>
+      <section class="panel" aria-label="选择订场方案">
+        <div class="columns"><span>订场数</span><span>场均人数</span><span>场边等待</span></div>
+        <div id="options"></div>
+      </section>
+      <div class="heading">
+        <h2>场地分布</h2>
+        <div class="legend"><i></i>上场<i></i>等待</div>
+      </div>
+      <section id="courts" class="panel" aria-live="polite"></section>
+    </div>
+    <template id="court">
+      <figure>
+        <svg viewBox="0 0 70 140" aria-hidden="true">
+          <rect width="70" height="140" rx="5" fill="#18765e"/>
+          <path d="M5 5H65V135H5Z M10 5V135 M60 5V135 M5 12H65 M5 128H65
+                   M5 51H65 M5 89H65 M35 5V51 M35 89V135" fill="none" stroke="#e6fff2" stroke-width=".85"/>
+          <path d="M1 70H69" stroke="#093e34" stroke-width="4"/>
+          <path d="M1 69H69" stroke="white" stroke-width="1.5"/>
+          <g fill="#d4ff76" stroke="#104739" stroke-width="1.5">
+            <circle cx="22" cy="30" r="6.5"/><circle cx="48" cy="42" r="6.5"/>
+            <circle cx="22" cy="98" r="6.5"/><circle cx="48" cy="110" r="6.5"/>
+          </g>
+        </svg>
+        <div class="bench" aria-hidden="true"></div>
+        <figcaption></figcaption>
+      </figure>
+    </template>
   </main>
 
   <script>
@@ -1704,6 +1867,126 @@
       });
 
       window.addEventListener("blur", () => finishGesture(true));
+
+      // 订场助手使用独立的试算状态。
+      {
+        const count = document.querySelector('#count');
+        const slider = document.querySelector('#slider');
+        const minus = document.querySelector('#minus');
+        const plus = document.querySelector('#plus');
+        const options = document.querySelector('#options');
+        const courts = document.querySelector('#courts');
+        const court = document.querySelector('#court');
+
+        function selectPlan(size) {
+          for (const button of options.children) {
+            button.setAttribute('aria-pressed', Number(button.dataset.size) === size);
+          }
+
+          const people = Number(slider.value);
+          courts.replaceChildren();
+          for (let index = 0; index < size; index++) {
+            // 余下的球员依次分到前几片场地，每片人数最多相差一人。
+            const players = Math.floor(people / size) + (index < people % size ? 1 : 0);
+            const figure = court.content.firstElementChild.cloneNode(true);
+            figure.querySelector('.bench').innerHTML = '<i></i>'.repeat(players - 4);
+            figure.querySelector('figcaption').textContent = `${index + 1}号场 · ${players}人`;
+            courts.append(figure);
+          }
+        }
+
+        function renderPlans(people) {
+          slider.value = people;
+          slider.style.setProperty('--fill', (people - 6) / 44 * 100 + '%');
+          minus.disabled = people === 6;
+          plus.disabled = people === 50;
+
+          const minCourts = Math.ceil(people / 8);
+          const maxCourts = Math.floor(people / 4);
+          // 场均人数随场地增加而下降，取满足场均至多 6 人的最小场数。
+          const recommended = Math.ceil(people / 6);
+          options.replaceChildren();
+          for (let size = maxCourts; size >= minCourts; size--) {
+            const average = Math.ceil(people * 10 / size) / 10;
+            const waiting = people - 4 * size;
+            const button = document.createElement('button');
+            button.className = 'option';
+            button.dataset.size = size;
+            button.innerHTML = `<span><b>${size}</b>片</span>
+              <span><b>${average}</b>人</span><span><b>${waiting}</b>人</span>`;
+            if (size === recommended) {
+              button.classList.add('recommended');
+              const badge = document.createElement('small');
+              badge.textContent = '推荐';
+              button.firstElementChild.append(badge);
+            }
+            button.addEventListener('click', () => selectPlan(size));
+            options.append(button);
+          }
+          selectPlan(Math.min(recommended, maxCourts));
+        }
+
+        function setCount(value) {
+          count.value = Math.max(6, Math.min(50, value));
+          renderPlans(Number(count.value));
+        }
+
+        minus.onclick = () => setCount(Number(slider.value) - 1);
+        plus.onclick = () => setCount(Number(slider.value) + 1);
+        slider.oninput = () => setCount(Number(slider.value));
+        count.onfocus = () => count.select();
+        count.oninput = () => {
+          count.value = count.value.replace(/\D/g, '');
+          const value = Number(count.value);
+          if (value >= 6 && value <= 50) renderPlans(value);
+        };
+        count.onblur = () => {
+          if (count.value !== slider.value) setCount(Number(count.value || slider.value));
+        };
+        count.onkeydown = event => {
+          if (event.key === 'Enter') count.blur();
+        };
+        const fees = document.querySelector("#summary").closest("main");
+        const planner = document.querySelector("#planner");
+        const switchView = document.querySelector("#switchView");
+        const plans = document.querySelector("#plans");
+        const trial = planner.querySelector(".trial");
+
+        document.querySelector("#trial").onclick = () => {
+          trial.hidden = true;
+          plans.hidden = false;
+          setCount(20);
+        };
+
+        switchView.addEventListener("click", () => {
+          const showPlanner = planner.hidden;
+          fees.hidden = showPlanner;
+          planner.hidden = !showPlanner;
+          const target = showPlanner ? planner.querySelector("h1") : document.querySelector("#summary");
+          target.append(switchView);
+          switchView.title = showPlanner ? "切换到费用计算器" : "切换到订场助手";
+          switchView.setAttribute("aria-label", switchView.title);
+          document.title = showPlanner ? "羽毛球订场助手" : "羽毛球费用计算器";
+          window.scrollTo(0, 0);
+
+          if (showPlanner) {
+            // 每次进入都重新读取报名人数，临时试算只影响订场页。
+            const { maleCount, femaleCount } = collectInput();
+            const total = maleCount + femaleCount;
+            plans.hidden = total < 6 || total > 50;
+            trial.hidden = !plans.hidden;
+            if (plans.hidden) {
+              document.querySelector("#rangeMessage").textContent =
+                `当前共 ${total} 人，订场助手支持 6～50 人。`;
+            } else {
+              setCount(total);
+            }
+          } else {
+            refreshClock();
+          }
+        });
+      }
+
       copyImage.innerHTML = elements.copyButton.innerHTML;
       copyImage.addEventListener("click", copySummary);
 
