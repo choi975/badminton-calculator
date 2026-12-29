@@ -707,21 +707,22 @@
       }
     }
 
+    .app:not(#planner):not([hidden]) {
+      display: flex;
+      flex-direction: column;
+      min-height: 100svh;
+    }
+
     #switchView {
       color: #14664b;
-      margin: 0;
+      margin: auto 0 0 auto;
+    }
+
+    #planner #switchView {
       position: absolute;
       right: -8px;
       top: -5px;
     }
-
-    #summary #switchView {
-      right: calc(33.333% - 5px);
-      top: -7px;
-      height: 32px;
-    }
-
-    #summary #switchView svg { height: 18px; }
 
     #planner { color: #172f29; font-size: 15px; line-height: 1.4; }
     #planner .trial { padding: 16px; text-align: center; }
@@ -811,11 +812,6 @@
   <div class="top-safe-cover" aria-hidden="true"></div>
   <main class="app" data-screen-label="羽毛球费用计算器">
     <div id="summary">
-      <button class="copy-button" id="switchView" type="button" aria-label="切换到订场助手" title="切换到订场助手">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 8h18l-5-5M21 15H3l5 5"></path>
-        </svg>
-      </button>
       <button class="copy-button" id="copyImage" type="button" aria-label="复制结算截图" title="复制结算截图"></button>
       <form id="calculatorForm" novalidate>
         <div class="field-grid field-grid--three">
@@ -975,6 +971,12 @@
       <div>预测男性原价<br><b id="predictedPrice">—</b> 元</div>
       <div>此时离场建议留球<br><b id="reserve">—</b> 颗</div>
     </section>
+
+    <button class="copy-button" id="switchView" type="button" aria-label="切换到订场助手" title="切换到订场助手">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 8h18l-5-5M21 15H3l5 5"></path>
+      </svg>
+    </button>
 
     <dialog id="editor" aria-labelledby="editorTitle">
       <h2 id="editorTitle"></h2>
@@ -1903,8 +1905,14 @@
 
           const minCourts = Math.ceil(people / 8);
           const maxCourts = Math.floor(people / 4);
-          // 场均人数随场地增加而下降，取满足场均至多 6 人的最小场数。
-          const recommended = Math.ceil(people / 6);
+          // 按实际场均人数比较，距离相同时优先选场地更多的方案。
+          let recommended = maxCourts;
+          for (let size = maxCourts - 1; size >= minCourts; size--) {
+            if (Math.abs(people / size - 6) < Math.abs(people / recommended - 6)) {
+              recommended = size;
+            }
+          }
+
           options.replaceChildren();
           for (let size = maxCourts; size >= minCourts; size--) {
             const average = Math.ceil(people * 10 / size) / 10;
@@ -1923,7 +1931,7 @@
             button.addEventListener('click', () => selectPlan(size));
             options.append(button);
           }
-          selectPlan(Math.min(recommended, maxCourts));
+          selectPlan(recommended);
         }
 
         function setCount(value) {
@@ -1962,7 +1970,7 @@
           const showPlanner = planner.hidden;
           fees.hidden = showPlanner;
           planner.hidden = !showPlanner;
-          const target = showPlanner ? planner.querySelector("h1") : document.querySelector("#summary");
+          const target = showPlanner ? planner.querySelector("h1") : fees;
           target.append(switchView);
           switchView.title = showPlanner ? "切换到费用计算器" : "切换到订场助手";
           switchView.setAttribute("aria-label", switchView.title);
