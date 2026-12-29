@@ -237,56 +237,71 @@ for (const couponRate of [10, 20, 30, 40, 50]) {
   closeTo(calculate({ ...input, femaleCount: 0, genderGap: 71 }).maleShare, 47);
 }
 
-const { clock, COURTS, END, toggleCourt, forecast, billingHours } = sandbox.BadmintonCalculator;
+const { clock, COURTS, activity, restoreActivity, toggleCourt, forecast, billingHours } = sandbox.BadmintonCalculator;
+const day = "2026-12-29";
+const hour = 3600;
 const booking = { maleCount: 7, femaleCount: 6, ball1Count: 6, ball1Price: 11.9, ball2Count: 0 };
 
-assert.equal(clock(Date.parse("2026-12-28T11:00Z")).second, 0);
+assert.equal(clock(Date.parse("2026-12-28T11:00Z")).second, 19 * hour);
 assert.equal(clock(Date.parse("2026-12-28T16:00Z")).day, "2026-12-29");
 for (const [hours, expected] of [[4.8, 5], [5.2, 5], [5.3, 5.5], [5.7, 5.5], [5.8, 6]]) {
   closeTo(billingHours(hours * 3600), expected);
 }
 
 {
-  const courts = {};
-  toggleCourt(courts, 1, -600);
-  assert.equal(forecast(courts, -600, booking).reserve, 8);
-  const early = forecast(courts, -300, booking);
+  const session = activity(day);
+  const { start } = session;
+  toggleCourt(session, 1, start - 600);
+  assert.equal(forecast(session, start - 600, booking).reserve, 8);
+  const early = forecast(session, start - 300, booking);
   assert.equal(early.elapsed, 300);
-  assert.equal(early.projected, END + 600);
-  assert.equal(forecast(courts, 0, booking).elapsed, 600);
-  assert.equal(forecast(courts, 0, booking).reserve, 7);
-  toggleCourt(courts, 1, 300);
-  toggleCourt(courts, 1, 600);
-  toggleCourt(courts, 2, 900);
-  toggleCourt(courts, 3, 901);
-  const stats = forecast(courts, 1200, booking);
+  assert.equal(early.projected, 3 * hour + 600);
+  assert.equal(forecast(session, start, booking).elapsed, 600);
+  assert.equal(forecast(session, start, booking).reserve, 7);
+  toggleCourt(session, 1, start + 300);
+  toggleCourt(session, 1, start + 600);
+  toggleCourt(session, 2, start + 900);
+  toggleCourt(session, 3, start + 901);
+  const stats = forecast(session, start + 1200, booking);
   assert.equal(stats.times[1], 1500);
-  assert.equal(stats.times[2], 1200);
+  assert.equal(stats.times[2], 300);
   assert.equal(stats.times[3], 299);
 }
 
 {
-  const courts = {};
-  for (const id of COURTS) toggleCourt(courts, id, -600);
-  assert.equal(billingHours(forecast(courts, END, booking).elapsed), 28.5);
-  toggleCourt(courts, 1, -300);
-  toggleCourt(courts, 1, -120);
-  assert.equal(forecast(courts, 0, booking).times[1], 420);
+  const session = activity(day);
+  for (const id of COURTS) toggleCourt(session, id, session.start - 600);
+  assert.equal(billingHours(forecast(session, session.end, booking).elapsed), 28.5);
+  toggleCourt(session, 1, session.start - 300);
+  toggleCourt(session, 1, session.start - 120);
+  assert.equal(forecast(session, session.start, booking).times[1], 420);
 }
 
 {
-  const courts = {};
-  for (const id of [11, 12, 13]) toggleCourt(courts, id, 0);
+  const session = activity(day);
+  toggleCourt(session, 1, 21 * hour);
+  assert.equal(forecast(session, 23 * hour, booking).elapsed, hour);
+  assert.equal(activity(day, 23 * hour).end, 24 * hour);
+  const old = restoreActivity({ day, manual: true, courts: { 1: { elapsed: 600, start: -300 } } }, day);
+  assert.equal(forecast(old, 19 * hour, booking).elapsed, 900);
+  assert.equal(old.manual, true);
+  assert.equal(restoreActivity(old, "2026-12-30").manual, false);
+}
+
+{
+  const session = activity(day, 14 * hour);
+  assert.equal(session.end, 17 * hour);
+  for (const id of [11, 12, 13]) toggleCourt(session, id, session.start);
   const values = { ...booking, ball1Count: 4, ball2Count: 2, ball2Price: 13,
     couponEnabled: true, couponRate: 10, couponMale: 2 };
-  const stats = forecast(courts, 3600, values);
+  const stats = forecast(session, 15 * hour, values);
   assert.equal(stats.projected, 9 * 3600);
   assert.equal(stats.reserve, 12);
   closeTo(stats.price, calculate({ ...values, courtDuration: 9, ball1Count: 16 }).maleShare);
-  for (const id of COURTS.slice(3)) toggleCourt(courts, id, 0);
-  assert.ok(forecast(courts, END - 1, values).price > 0);
-  for (const second of [END, END + 600]) {
-    const closed = forecast(courts, second, values);
+  for (const id of COURTS.slice(3)) toggleCourt(session, id, session.start);
+  assert.ok(forecast(session, session.end - 1, values).price > 0);
+  for (const second of [session.end, session.end + 600]) {
+    const closed = forecast(session, second, values);
     assert.equal(closed.elapsed, 27 * 3600);
     assert.equal(closed.active, 0);
     assert.equal(closed.reserve, 0);

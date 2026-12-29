@@ -583,7 +583,7 @@
     }
     .gap-setting { grid-template-columns: auto 64px auto; margin: 0; gap: 5px; }
     .gap-setting input { height: 34px; padding: 0 2px; }
-    .settings button, #testControls button, .court {
+    .settings button, #testControls button, .court, .schedule button, #editor button {
       padding: 0;
       border: 0;
       border-radius: 8px;
@@ -612,6 +612,7 @@
       line-height: 1.2;
     }
     .court small { display: block; font-size: 11px; font-weight: 500; color: #59635f; }
+    .court[data-used="true"] { background: #e6eff9; color: #204f7f; }
     .court[aria-pressed="true"] { background: #007951; color: white; }
     .court[aria-pressed="true"] small { color: white; }
     .court:active { transform: scale(.96); }
@@ -629,9 +630,71 @@
     .forecast > div + div { border-left: 1px solid #ccd8d3; }
     .forecast b { font-size: 23px; font-weight: 600; color: black; line-height: 1.25; }
     #predictedPrice.over { color: #ce1717; font-weight: 800; }
+    .schedule {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .schedule button { height: 34px; padding-inline: 10px; font-size: 16px; }
+    .schedule #clearActivity { margin-left: auto; font-size: 13px; color: #953629; background: #fff2ee; }
+    #editor {
+      width: min(360px, 94vw);
+      border: 0;
+      border-radius: 18px;
+      padding: 16px;
+      color: var(--ink);
+    }
+    #editor::backdrop { background: #102e2766; }
+    #editor h2 { font-size: 17px; margin: 0 0 12px; }
+    #editor button { min-height: 40px; padding: 0 12px; }
+    #editor .actions, .time-tabs { display: flex; gap: 8px; align-items: center; }
+    .time-tabs button { flex: 1; }
+    .time-tabs b { display: block; font-size: 19px; }
+    #editor [aria-pressed="true"] { background: #ddf4ea; color: #006544; }
+    #editor #saveTime { background: #007951; color: white; margin-left: auto; }
+    #editor #removeTime { color: var(--danger); background: white; padding: 0 4px; }
+    #editor p { font-size: 13px; margin: 10px 0; }
+    #editorError { color: var(--danger); }
+    #ongoingRow { font-size: 14px; }
+    #ongoing { accent-color: #007951; }
+    .picker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(white 40%, #eff5f2 40% 60%, white 60%);
+      margin: 8px 0;
+    }
+    .time-wheel {
+      width: 42%;
+      height: 180px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      mask-image: linear-gradient(transparent, black 38% 62%, transparent);
+    }
+    .time-wheel::-webkit-scrollbar { display: none; }
+    .time-wheel::before, .time-wheel::after { content: ""; display: block; height: 72px; }
+    .time-wheel div {
+      line-height: 36px;
+      text-align: center;
+      font-size: 21px;
+      scroll-snap-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
     @media (max-height: 760px) {
+      .output-section { position: relative; padding-right: 38px; }
+      .output-header { position: absolute; right: 0; top: 5px; padding: 0; border: 0; }
+      .output-title { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+      #calculatorForm { gap: 4px; }
       .settings, .forecast, #testControls { margin-block: 4px; }
-      .court { height: 44px; }
+      .courts { row-gap: 4px; }
+      .court { height: 46px; font-size: 16px; line-height: 1.1; }
+      .schedule { margin-bottom: 4px; }
       .forecast { padding: 3px 0; }
     }
 
@@ -793,15 +856,42 @@
       <button data-minutes="60">+1小时</button>
       <button id="exitTest">退出</button>
     </div>
+    <div class="schedule">
+      活动时间
+      <button id="activityStart" aria-label="修改活动开始时间"></button>至
+      <button id="activityEnd" aria-label="修改活动结束时间"></button>
+      <button id="clearActivity">清零</button>
+    </div>
     <section class="courts" aria-label="场地开关">
       <div class="metric">累计时长<b id="elapsed"></b></div>
-      <div class="metric"><span id="durationLabel">预计时长</span><b id="projected"></b></div>
+      <div class="metric"><span id="durationLabel">预测时长</span><b id="projected"></b></div>
       <div class="metric">开启场地<b id="activeCount"></b></div>
     </section>
-    <section class="forecast" aria-label="22点预测">
-      <div>预计男生原价<br><b id="predictedPrice">—</b> 元</div>
-      <div>建议留球<br><b id="reserve">—</b> 颗</div>
+    <section class="forecast" aria-label="散场预测">
+      <div>预测男性原价<br><b id="predictedPrice">—</b> 元</div>
+      <div>此时离场建议留球<br><b id="reserve">—</b> 颗</div>
     </section>
+
+    <dialog id="editor" aria-labelledby="editorTitle">
+      <h2 id="editorTitle"></h2>
+      <div class="time-tabs">
+        <button id="editStart">开始<b></b></button>
+        <button id="editEnd">结束<b></b></button>
+      </div>
+      <div class="picker">
+        <div class="time-wheel" id="hours" tabindex="0" role="spinbutton" aria-label="小时"></div>
+        <span>:</span>
+        <div class="time-wheel" id="minutes" tabindex="0" role="spinbutton" aria-label="分钟"></div>
+      </div>
+      <label id="ongoingRow"><input type="checkbox" id="ongoing"> 进行中</label>
+      <p id="editorHint"></p>
+      <p role="alert" id="editorError"></p>
+      <div class="actions">
+        <button id="removeTime">删除本段</button>
+        <button id="cancelTime">取消</button>
+        <button id="saveTime">确定</button>
+      </div>
+    </dialog>
 
     <div id="wheelPopup" aria-hidden="true" hidden>
       <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
@@ -819,27 +909,43 @@
       const GENDER_GAP = 7;
       const FEMALE_CAP = 25;
       const COURTS = [11, 12, 13, 6, 7, 8, 1, 2, 3];
-      const END = 3 * 3600;
+      const DEFAULT_START = 19 * 3600;
+      const MAX_DURATION = 3 * 3600;
+      const MIDNIGHT = 24 * 3600;
 
-      // 以北京时间 19:00 为零点。只保存已结束的秒数和当前段的起点。
+      // 所有时间均为北京时间当天零点起的秒数。
       function clock(now) {
         const local = new Date(now + 8 * 3600000);
         return {
           day: local.toISOString().slice(0, 10),
-          second: Math.floor(local.getTime() / 1000) % 86400 - 19 * 3600,
+          second: Math.floor(local.getTime() / 1000) % MIDNIGHT,
         };
       }
 
-      function toggleCourt(courts, id, second) {
-        const court = courts[id] ??= { elapsed: 0, start: null };
-        if (court.start !== null) {
-          court.elapsed += Math.max(0, Math.min(second, END) - court.start);
-          court.start = null;
-        } else if (second < END) {
-          // 负值表示提前开场，只有 19:00 至 19:15 首开才回溯到整点。
-          const backdate = !court.used && second >= 0 && second <= 900;
-          court.start = backdate ? 0 : second;
-          court.used = true;
+      function activity(day, start = DEFAULT_START, end = Math.min(start + MAX_DURATION, MIDNIGHT)) {
+        return { day, start, end, manual: false, courts: {} };
+      }
+
+      function restoreActivity(saved, day) {
+        if (saved?.day !== day) return activity(day);
+        if (saved.end != null) return saved;
+        // 旧版已关闭的场地只存了累计秒数，正在使用的场地起点相对 19:00。
+        const session = activity(day);
+        session.manual = saved.manual;
+        for (const [id, court] of Object.entries(saved.courts)) {
+          const periods = court.start == null ? [] : [{ start: DEFAULT_START + court.start, end: null }];
+          session.courts[id] = { elapsed: court.elapsed, periods };
+        }
+        return session;
+      }
+
+      function toggleCourt(session, id, second) {
+        const court = session.courts[id] ??= { elapsed: 0, periods: [] };
+        const last = court.periods.at(-1);
+        if (last?.end === null) {
+          last.end = Math.min(second, session.end);
+        } else if (second < session.end) {
+          court.periods.push({ start: second, end: null });
         }
       }
 
@@ -848,28 +954,29 @@
         return Math.round(tenths / 5) / 2;
       }
 
-      function forecast(courts, second, values) {
+      function forecast(session, second, values) {
+        const { courts, start, end } = session;
         let elapsed = 0;
         let active = 0;
         const times = {};
         for (const id of COURTS) {
           const court = courts[id];
           let seconds = court?.elapsed ?? 0;
-          if (court?.start != null) {
-            seconds += Math.max(0, Math.min(second, END) - court.start);
-            if (second < END) active++;
+          for (const period of court?.periods ?? []) {
+            seconds += Math.max(0, Math.min(period.end ?? second, end) - period.start);
+            if (period.end === null && second < end) active++;
           }
           times[id] = seconds;
           elapsed += seconds;
         }
-        if (second >= END) {
+        if (second >= end) {
           return { elapsed, active, times, projected: null, reserve: 0, price: null };
         }
-        const remaining = active * (END - second);
+        const remaining = active * (end - second);
         const projected = elapsed + remaining;
-        // 广羽近 30 天的历史均值，首小时逐步过渡到当晚实测耗球速度。
+        // 广羽近 30 天的历史均值，首小时逐步过渡到本场实测耗球速度。
         const used = values.ball1Count + values.ball2Count;
-        const weight = elapsed ? Math.min(1, Math.max(0, second / 3600)) : 0;
+        const weight = elapsed ? Math.min(1, Math.max(0, (second - start) / 3600)) : 0;
         const actualRate = elapsed ? used * 3600 / elapsed : 0;
         const rate = 2.24 * (1 - weight) + actualRate * weight;
         const reserve = Math.ceil(rate * remaining / 3600 - 1e-9) || 0;
@@ -966,7 +1073,7 @@
       return {
         COURT_RATE_PER_HOUR,
         GENDER_GAP,
-        COURTS, END, clock, toggleCourt, billingHours, forecast,
+        COURTS, MAX_DURATION, MIDNIGHT, clock, activity, restoreActivity, toggleCourt, billingHours, forecast,
         calculate,
       };
     });
@@ -1605,14 +1712,16 @@
 
       const COURT_KEY = "badminton-calculator:courts:v1";
       const durationControl = form.elements.courtDuration.parentElement;
-      // 最长可从当天零点累计到 22:00，提前开场时总时长可能超过 27 小时。
-      durationControl.dataset.wheelMax = String(22 * calculator.COURTS.length);
+      durationControl.dataset.wheelMax = String(24 * calculator.COURTS.length);
       const durationWheel = document.querySelector("#courtDurationWheel");
       const mode = document.querySelector("#mode");
       const testControls = document.querySelector("#testControls");
       const price = document.querySelector("#predictedPrice");
       const metrics = document.querySelectorAll(".metric");
       const buttons = {};
+      const editor = document.querySelector("#editor");
+      const activityStart = document.querySelector("#activityStart");
+      const activityEnd = document.querySelector("#activityEnd");
       let session = readCachedValue(COURT_KEY);
       let testing = null;
 
@@ -1626,17 +1735,17 @@
       }
 
       function currentTime() {
-        if (testing) return testing.second;
-        const { day, second } = calculator.clock(Date.now());
-        if (session?.day !== day) {
-          session = { day, manual: false, courts: {} };
+        const { day, second } = testing ?? calculator.clock(Date.now());
+        if (!testing && (session?.day !== day || session.end == null)) {
+          editor.close();
+          session = calculator.restoreActivity(session, day);
           saveCourts();
         }
-        if (second >= calculator.END) {
+        if (second >= session.end) {
           let changed = false;
           for (const id of calculator.COURTS) {
-            if (session.courts[id]?.start != null) {
-              calculator.toggleCourt(session.courts, id, second);
+            if (session.courts[id]?.periods.at(-1)?.end === null) {
+              calculator.toggleCourt(session, id, second);
               changed = true;
             }
           }
@@ -1645,13 +1754,42 @@
         return second;
       }
 
+      function timeLabel(second) {
+        const hours = Math.floor(second / 3600);
+        const minutes = Math.floor(second / 60) % 60;
+        return String(hours).padStart(2, "0") + ":" + String(minutes).padStart(2, "0");
+      }
+
+      function bindPress(button, delay, hold, tap) {
+        let timer;
+        let held = false;
+        button.addEventListener("contextmenu", event => event.preventDefault());
+        button.addEventListener("pointerdown", event => {
+          if (!event.isPrimary || event.button !== 0) return;
+          button.setPointerCapture(event.pointerId);
+          held = false;
+          timer = setTimeout(() => {
+            held = true;
+            hold();
+          }, delay);
+        });
+        for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+          button.addEventListener(type, () => clearTimeout(timer));
+        }
+        button.addEventListener("click", event => {
+          if (!held || !event.detail) tap();
+        });
+      }
+
       calculator.COURTS.forEach((id, index) => {
         const button = document.createElement("button");
         button.className = "court";
-        button.innerHTML = `${id}<small></small>`;
-        button.addEventListener("click", () => {
+        button.innerHTML = `${id}<small></small><small></small>`;
+        button.title = "点按开关，长按修改时间";
+        bindPress(button, 500, () => openEditor(id), () => {
           const second = currentTime();
-          calculator.toggleCourt(session.courts, id, second);
+          if (second >= session.end) return openEditor(id);
+          calculator.toggleCourt(session, id, second);
           saveCourts();
           render();
         });
@@ -1660,7 +1798,9 @@
       });
 
       function renderCourts(second, values) {
-        const stats = calculator.forecast(session.courts, second, values);
+        const stats = calculator.forecast(session, second, values);
+        activityStart.textContent = timeLabel(session.start);
+        activityEnd.textContent = timeLabel(session.end);
         if (!session.manual) {
           values.courtDuration = calculator.billingHours(stats.elapsed);
           setWheelValue(durationControl, values.courtDuration);
@@ -1671,16 +1811,19 @@
         for (const id of calculator.COURTS) {
           const button = buttons[id];
           const minutes = Math.floor(stats.times[id] / 60);
-          const open = second < calculator.END && session.courts[id]?.start != null;
-          button.disabled = second >= calculator.END;
+          const last = session.courts[id]?.periods.at(-1);
+          const open = last?.end === null;
+          const stamp = last ? (open ? "开 " : "关 ") + timeLabel(last.end ?? last.start) : "—";
+          button.dataset.used = String(stats.times[id] > 0);
           button.setAttribute("aria-pressed", String(open));
-          button.setAttribute("aria-label", `${id}号场，累计${minutes}分钟`);
-          button.lastChild.textContent = Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0");
+          button.setAttribute("aria-label", `${id}号场，累计${minutes}分钟，${stamp}，长按修改时间`);
+          button.children[0].textContent = Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0");
+          button.children[1].textContent = stamp;
         }
         document.querySelector("#elapsed").textContent = (Math.round(stats.elapsed / 360) / 10).toFixed(1) + " 小时";
-        const closed = second >= calculator.END;
+        const closed = second >= session.end;
         document.querySelector(".forecast").hidden = closed;
-        document.querySelector("#durationLabel").textContent = closed ? "计费时长" : "预计时长";
+        document.querySelector("#durationLabel").textContent = closed ? "计费时长" : "预测时长";
         const hours = closed ? values.courtDuration : Math.round(stats.projected / 360) / 10;
         document.querySelector("#projected").textContent = hours.toFixed(1) + " 小时";
         document.querySelector("#activeCount").textContent = stats.active + " 块";
@@ -1688,11 +1831,182 @@
         price.textContent = formatMoney(stats.price);
         price.classList.toggle("over", Number(price.textContent.replaceAll(",", "")) > 30);
         if (testing) {
-          const minutes = 19 * 60 + second / 60;
-          document.querySelector("#testTime").textContent =
-            "测试 " + Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0");
+          document.querySelector("#testTime").textContent = "测试 " + timeLabel(second);
         }
       }
+
+      const tabs = { start: editor.querySelector("#editStart"), end: editor.querySelector("#editEnd") };
+      const hoursWheel = editor.querySelector("#hours");
+      const minutesWheel = editor.querySelector("#minutes");
+      const ongoing = editor.querySelector("#ongoing");
+      const errorText = editor.querySelector("#editorError");
+      const removeTime = editor.querySelector("#removeTime");
+      const rowHeight = 36;
+      let draft;
+
+      function showTimes() {
+        tabs.start.querySelector("b").textContent = timeLabel(draft.start);
+        tabs.end.querySelector("b").textContent = draft.end == null ? "进行中" : timeLabel(draft.end);
+        ongoing.checked = draft.end == null;
+        errorText.textContent = "";
+      }
+
+      // 只在用户拨动滚轮时取五分钟刻度，保留另一端的实际秒数。
+      function readWheels(force = false) {
+        if (!editor.open) return;
+        const hour = Math.max(0, Math.min(24, Math.round(hoursWheel.scrollTop / rowHeight)));
+        const minute = Math.max(0, Math.min(55, Math.round(minutesWheel.scrollTop / rowHeight) * 5));
+        if (!force && hour === draft.hour && minute === draft.minute) return;
+        draft.hour = hour;
+        draft.minute = minute;
+        hoursWheel.setAttribute("aria-valuenow", hour);
+        minutesWheel.setAttribute("aria-valuenow", minute);
+        draft[draft.field] = hour * 3600 + minute * 60;
+        if (!draft.id && draft.field === "start") {
+          draft.end = Math.min(calculator.MIDNIGHT, draft.start + calculator.MAX_DURATION);
+        }
+        showTimes();
+      }
+
+      function selectTime(field) {
+        draft.field = field;
+        const seconds = draft[field] ?? Math.min(currentTime(), session.end);
+        draft.hour = Math.floor(seconds / 3600);
+        draft.minute = Math.floor(seconds / 300) % 12 * 5;
+        hoursWheel.setAttribute("aria-valuenow", draft.hour);
+        minutesWheel.setAttribute("aria-valuenow", draft.minute);
+        hoursWheel.scrollTop = draft.hour * rowHeight;
+        minutesWheel.scrollTop = draft.minute / 5 * rowHeight;
+        tabs.start.setAttribute("aria-pressed", String(field === "start"));
+        tabs.end.setAttribute("aria-pressed", String(field === "end"));
+        showTimes();
+      }
+
+      for (const wheel of [hoursWheel, minutesWheel]) {
+        const step = wheel === hoursWheel ? 1 : 5;
+        const max = wheel === hoursWheel ? 24 : 55;
+        wheel.setAttribute("aria-valuemin", 0);
+        wheel.setAttribute("aria-valuemax", max);
+        for (let n = 0; n <= max; n += step) {
+          const row = document.createElement("div");
+          row.textContent = String(n).padStart(2, "0");
+          row.addEventListener("click", () => {
+            wheel.scrollTop = n / step * rowHeight;
+            readWheels(true);
+          });
+          wheel.append(row);
+        }
+        wheel.addEventListener("scroll", () => readWheels());
+        wheel.addEventListener("keydown", event => {
+          if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+          event.preventDefault();
+          wheel.scrollTop += event.key === "ArrowDown" ? rowHeight : -rowHeight;
+          readWheels();
+        });
+      }
+      for (const field of ["start", "end"]) {
+        tabs[field].addEventListener("click", () => {
+          readWheels();
+          if (field === "end" && draft.end == null) draft.end = Math.min(currentTime(), session.end);
+          selectTime(field);
+        });
+      }
+      ongoing.addEventListener("change", () => {
+        draft.end = ongoing.checked ? null : Math.min(currentTime(), session.end);
+        selectTime(ongoing.checked ? "start" : "end");
+      });
+
+      function openEditor(id, field = "start") {
+        const now = currentTime();
+        const court = session.courts[id];
+        const last = court?.periods.at(-1);
+        const limit = Math.min(now, session.end);
+        const start = last?.start ?? Math.min(session.start, Math.floor(limit / 300) * 300);
+        const record = last ?? { start, end: now < session.end ? null : session.end };
+        draft = id ? { id, ...record } : { id, start: session.start, end: session.end };
+        editor.querySelector("#editorTitle").textContent = id ? id + " 号场 · " + (last ? "修改时间" : "补录时间") : "活动时间";
+        editor.querySelector("#ongoingRow").hidden = !id || now >= session.end;
+        removeTime.hidden = !last && !court?.elapsed;
+        removeTime.textContent = last ? "删除本段" : "删除旧记录";
+        let hint = "调整开始时间后自动顺延 3 小时，最晚至当天 24:00。";
+        if (id) {
+          hint = "每格 5 分钟，最晚计至 " + timeLabel(session.end) + "。";
+          if (court?.periods.length > 1) hint += "仅修改最近一段。";
+          if (court?.elapsed) hint += "另有旧版累计 " + Math.floor(court.elapsed / 60) + " 分钟。";
+        }
+        editor.querySelector("#editorHint").textContent = hint;
+        editor.showModal();
+        selectTime(field);
+      }
+
+      activityStart.addEventListener("click", () => openEditor(null));
+      activityEnd.addEventListener("click", () => openEditor(null, "end"));
+      editor.querySelector("#cancelTime").addEventListener("click", () => editor.close());
+      removeTime.addEventListener("click", () => {
+        currentTime();
+        if (!editor.open || !confirm("确认删除这条使用记录？")) return;
+        const court = session.courts[draft.id];
+        if (court.periods.length) court.periods.pop();
+        else court.elapsed = 0;
+        editor.close();
+        saveCourts();
+        render();
+      });
+      editor.querySelector("#saveTime").addEventListener("click", () => {
+        const now = currentTime();
+        if (!editor.open) return;
+        readWheels();
+        const { start, end, id } = draft;
+        if (start >= calculator.MIDNIGHT || end > calculator.MIDNIGHT) {
+          errorText.textContent = "请选择当天时间，最晚结束时间为 24:00。";
+          return;
+        }
+        if (end != null && end <= start) {
+          errorText.textContent = "结束时间须晚于开始时间。";
+          return;
+        }
+        if (id) {
+          const court = session.courts[id] ?? { elapsed: 0, periods: [] };
+          const previous = court.periods.at(-2);
+          if (previous && start < previous.end) {
+            errorText.textContent = "与上一段重叠，上一段结束于 " + timeLabel(previous.end) + "。";
+            return;
+          }
+          if (start > now || start >= session.end || end > Math.min(session.end, now)) {
+            errorText.textContent = "场地记录须在当前时间和活动截止时间以内。";
+            return;
+          }
+          const record = { start, end: end ?? (now >= session.end ? session.end : null) };
+          if (court.periods.length) court.periods[court.periods.length - 1] = record;
+          else court.periods.push(record);
+          session.courts[id] = court;
+        } else {
+          if (end - start > calculator.MAX_DURATION) {
+            errorText.textContent = "整场活动最长 3 小时，请缩短时间范围。";
+            return;
+          }
+          if (Object.values(session.courts).some(court => court.periods.some(period => period.start >= end))) {
+            errorText.textContent = "已有场地在截止时间后开启，请先调整记录或清零。";
+            return;
+          }
+          session.start = start;
+          session.end = end;
+          if (testing) {
+            testing.second = Object.keys(session.courts).length ? Math.min(end, Math.max(start, testing.second)) : start;
+          }
+        }
+        editor.close();
+        saveCourts();
+        render();
+      });
+      document.querySelector("#clearActivity").addEventListener("click", () => {
+        currentTime();
+        if (!confirm("清空本场全部计时记录并恢复自动模式？人数、球数、价格和优惠设置会保留。")) return;
+        session = calculator.activity(session.day, session.start, session.end);
+        if (testing) testing.second = session.start;
+        saveCourts();
+        render();
+      });
 
       function toggleTest() {
         if (testing) {
@@ -1703,8 +2017,8 @@
         } else {
           // 模拟期间所有输入和场地仅保存在内存中。
           const values = Object.fromEntries(inputs.map(input => [input.name, input.value]));
-          testing = { session, values, gap: configuredGap, second: 0 };
-          session = { manual: false, courts: {} };
+          testing = { session, values, gap: configuredGap, second: session.start };
+          session = calculator.activity(session.day, session.start, session.end);
         }
         testControls.hidden = !testing;
         couponControls.forEach(control => {
@@ -1714,23 +2028,7 @@
         render();
       }
 
-      let holdTimer;
-      let longPress = false;
-      mode.addEventListener("contextmenu", event => event.preventDefault());
-      mode.addEventListener("pointerdown", event => {
-        if (!event.isPrimary || event.button !== 0) return;
-        mode.setPointerCapture(event.pointerId);
-        longPress = false;
-        holdTimer = setTimeout(() => {
-          longPress = true;
-          toggleTest();
-        }, 2000);
-      });
-      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-        mode.addEventListener(type, () => clearTimeout(holdTimer));
-      }
-      mode.addEventListener("click", event => {
-        if (longPress && event.detail) return;
+      bindPress(mode, 2000, toggleTest, () => {
         currentTime();
         session.manual = !session.manual;
         saveCourts();
@@ -1739,7 +2037,7 @@
       document.querySelector("#exitTest").addEventListener("click", toggleTest);
       for (const button of testControls.querySelectorAll("[data-minutes]")) {
         button.addEventListener("click", () => {
-          testing.second = Math.min(calculator.END, testing.second + Number(button.dataset.minutes) * 60);
+          testing.second = Math.min(session.end, testing.second + Number(button.dataset.minutes) * 60);
           render();
         });
       }
