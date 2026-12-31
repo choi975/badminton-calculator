@@ -414,36 +414,23 @@
     }
 
     .share-grid.has-discount .origin-price {
-      color: #3a3a3a;
+      color: #444444;
       font-size: 15px;
       font-weight: 600;
-      padding-right: 7px;
     }
 
     .share-item .discount-label {
-      color: #b81d13;
-      font-size: 11.5px;
-      font-weight: 600;
+      color: #c91818;
+      font-size: 12px;
+      font-weight: 700;
     }
 
     .share-item strong.discount-price {
       color: #d91c1c;
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.2;
-      padding: 1px 7px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, #fff1f0 0%, #ffe2df 100%);
-      border: 1px solid #ffc9c4;
-      box-shadow: 0 1px 6px rgba(217, 28, 28, 0.16);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
-      animation: discountGlow 2.8s ease-in-out infinite;
-    }
-
-    @keyframes discountGlow {
-      0%, 100% { box-shadow: 0 1px 5px rgba(217, 28, 28, 0.14); }
-      50% { box-shadow: 0 2px 10px rgba(217, 28, 28, 0.28); }
     }
 
     .fee-total {
@@ -634,13 +621,8 @@
         font-size: 15px;
       }
 
-      .share-grid.has-discount .origin-price {
-        padding-right: 5px;
-      }
-
       .share-item strong.discount-price {
-        font-size: 17px;
-        padding: 1px 5px;
+        font-size: 18px;
       }
     }
 
@@ -994,16 +976,17 @@
             <strong class="discount-price" id="femaleDiscount" data-discount-row>—</strong>
           </div>
         </div>
-        <div class="fee-total" id="feeTotal" hidden>
-          <span class="fee-total-heading">
-            <span class="fee-total-label">总费用</span>
-            <span class="fee-total-detail" id="feeBreakdown"></span>
-          </span>
-          <strong id="totalFee">—</strong>
-        </div>
         <p class="result-note" id="resultNote" hidden></p>
       </section>
 
+    </div>
+
+    <div class="fee-total" id="feeTotal" hidden>
+      <span class="fee-total-heading">
+        <span class="fee-total-label">总费用</span>
+        <span class="fee-total-detail" id="feeBreakdown"></span>
+      </span>
+      <strong id="totalFee">—</strong>
     </div>
 
     <dialog id="imagePreview">
@@ -1574,7 +1557,7 @@
         }
 
         if (peopleCount <= 0 || !hasTotal) {
-          elements.resultSection.hidden = !hasTotal;
+          elements.resultSection.hidden = true;
           elements.shareResults.hidden = true;
           elements.resultNote.hidden = true;
           elements.formStatus.textContent = hasTotal ? `总费用 ¥${formatMoney(result.total)}` : "";
@@ -1725,34 +1708,18 @@
         ctx.scale(scale, scale);
         ctx.translate(padding - bounds.left, padding - bounds.top);
 
-        const feeTotalRect = elements.feeTotal.getBoundingClientRect();
-        if (!elements.feeTotal.hidden && feeTotalRect.width > 0) {
-          ctx.fillStyle = "#f4f6f5";
-          ctx.beginPath();
-          ctx.roundRect(feeTotalRect.x, feeTotalRect.y, feeTotalRect.width, feeTotalRect.height, 6);
-          ctx.fill();
-        }
-
         // 按页面实际位置绘制字段和价格，页面滚动时也能保留完整内容。
-        const fields = ".field > span:first-child, .wheel-viewport, input[type=number], .share-item > *, .fee-total-label, .fee-total-detail, #totalFee, .result-note";
+        const fields = ".field > span:first-child, .wheel-viewport, input[type=number], .share-item > *, .result-note";
         for (const node of summary.querySelectorAll(fields)) {
           const rect = node.getBoundingClientRect();
           if (!rect.width) continue;
           const style = getComputedStyle(node);
           const price = node.matches("input");
           const centered = node.matches(".wheel-viewport");
-          const isDiscountPrice = node.matches(".discount-price");
           if (price || centered) {
             ctx.strokeStyle = style.borderColor;
             ctx.beginPath();
             ctx.roundRect(rect.x + 0.5, rect.y + 0.5, rect.width - 1, rect.height - 1, 6);
-            ctx.stroke();
-          } else if (isDiscountPrice) {
-            ctx.fillStyle = "#fff1f0";
-            ctx.strokeStyle = "#ffc9c4";
-            ctx.beginPath();
-            ctx.roundRect(rect.x + 0.5, rect.y + 0.5, rect.width - 1, rect.height - 1, 6);
-            ctx.fill();
             ctx.stroke();
           }
 
@@ -1761,8 +1728,7 @@
           ctx.fillStyle = price && !node.value ? "#a5a5a5" : style.color;
           ctx.textBaseline = "middle";
           ctx.textAlign = centered ? "center" : right ? "right" : "left";
-          const padRight = isDiscountPrice ? (parseFloat(style.paddingRight) || 0) : 0;
-          const x = centered ? rect.x + rect.width / 2 : right ? rect.right - padRight : rect.x;
+          const x = centered ? rect.x + rect.width / 2 : right ? rect.right : rect.x;
           const label = price ? node.value || node.placeholder : node.textContent;
           ctx.fillText(label, x + (price ? 13 : 0), rect.y + rect.height / 2, rect.width - (price ? 20 : 0));
         }
