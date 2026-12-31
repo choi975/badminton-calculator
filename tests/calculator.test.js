@@ -19,6 +19,7 @@ sandbox.globalThis = sandbox;
 vm.runInNewContext(calculatorScript, sandbox);
 
 const { calculate, GENDER_GAP } = sandbox.BadmintonCalculator;
+assert.equal(GENDER_GAP, 4);
 
 function closeTo(actual, expected, epsilon = 1e-9) {
   assert.ok(Math.abs(actual - expected) < epsilon, `${actual} should be close to ${expected}`);
@@ -216,9 +217,9 @@ for (const couponRate of [10, 20, 30, 40, 50]) {
 {
   const input = { maleCount: 1, femaleCount: 1, courtDuration: 2 };
   const normal = calculate(input);
-  closeTo(normal.maleShare, 27);
-  closeTo(normal.femaleShare, 20);
-  const boundary = calculate({ ...input, ball1Count: 1, ball1Price: 10 });
+  closeTo(normal.maleShare, 25.5);
+  closeTo(normal.femaleShare, 21.5);
+  const boundary = calculate({ ...input, ball1Count: 1, ball1Price: 7 });
   closeTo(boundary.femaleShare, 25);
   assert.equal(boundary.automaticGap, null);
   const capped = calculate({ ...input, genderGap: 0, courtDuration: 6 });

@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="羽毛球计算器">
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <title>羽毛球费用计算器</title>
   <style>
     :root {
@@ -358,8 +359,8 @@
       display: grid;
       grid-template-columns: auto auto;
       min-height: 28px;
-      gap: 0 6px;
-      align-items: baseline;
+      gap: 3px 6px;
+      align-items: center;
       justify-content: space-between;
       padding: 3px 0;
       border: 0;
@@ -410,6 +411,81 @@
       font-weight: 650;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+
+    .share-grid.has-discount .origin-price {
+      color: #3a3a3a;
+      font-size: 15px;
+      font-weight: 600;
+      padding-right: 7px;
+    }
+
+    .share-item .discount-label {
+      color: #b81d13;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .share-item strong.discount-price {
+      color: #d91c1c;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #fff1f0 0%, #ffe2df 100%);
+      border: 1px solid #ffc9c4;
+      box-shadow: 0 1px 6px rgba(217, 28, 28, 0.16);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+      animation: discountGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes discountGlow {
+      0%, 100% { box-shadow: 0 1px 5px rgba(217, 28, 28, 0.14); }
+      50% { box-shadow: 0 2px 10px rgba(217, 28, 28, 0.28); }
+    }
+
+    .fee-total {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #f4f6f5;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .fee-total-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .fee-total-label {
+      color: var(--ink);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .fee-total-detail {
+      color: var(--muted);
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .fee-total strong {
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .result-note {
@@ -557,16 +633,25 @@
       .share-item strong {
         font-size: 15px;
       }
+
+      .share-grid.has-discount .origin-price {
+        padding-right: 5px;
+      }
+
+      .share-item strong.discount-price {
+        font-size: 17px;
+        padding: 1px 5px;
+      }
     }
 
     .app {
       font-variant-numeric: tabular-nums;
     }
-    #calculatorForm { gap: 6px; }
+    #calculatorForm { gap: 4px; }
     .field { gap: 2px; }
     .balls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .balls input { padding: 0 4px; text-align: center; }
-    .wheel-viewport, .input-shell input { height: clamp(34px, 5.4svh, 44px); }
+    .wheel-viewport, .input-shell input { height: clamp(34px, 4.6svh, 40px); }
     #courtDurationWheel[aria-disabled="true"] { background: #f3f6f5; cursor: default; }
     .result-section { margin-top: 6px; padding-top: 4px; }
     .share-item { padding: 0; line-height: 1.32; }
@@ -579,7 +664,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
-      margin: 7px 0;
+      margin: 4px 0;
     }
     .gap-setting { grid-template-columns: auto 64px auto; margin: 0; gap: 5px; }
     .gap-setting input { height: 34px; padding: 0 2px; }
@@ -603,13 +688,13 @@
     .courts {
       display: grid;
       grid-template-columns: repeat(3, 1fr) 1.3fr;
-      gap: 6px;
+      gap: 4px 6px;
     }
     .court {
-      height: clamp(44px, 7.4svh, 62px);
+      height: clamp(42px, 5.8svh, 50px);
       font-weight: 650;
-      font-size: 18px;
-      line-height: 1.2;
+      font-size: 16px;
+      line-height: 1.15;
     }
     .court small { display: block; font-size: 11px; font-weight: 500; color: #59635f; }
     .court[data-used="true"] { background: #e6eff9; color: #204f7f; }
@@ -620,7 +705,7 @@
     .metric b { display: block; color: var(--ink); font-size: 16px; }
     .forecast {
       margin-bottom: 0;
-      padding: 6px 0;
+      padding: 4px 0;
       border-radius: 9px;
       background: #f1f6f4;
       text-align: center;
@@ -628,13 +713,13 @@
     }
     .forecast > div { width: 50%; }
     .forecast > div + div { border-left: 1px solid #ccd8d3; }
-    .forecast b { font-size: 23px; font-weight: 600; color: black; line-height: 1.25; }
+    .forecast b { font-size: 22px; font-weight: 600; color: black; line-height: 1.25; }
     #predictedPrice.over { color: #ce1717; font-weight: 800; }
     .schedule {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
       font-size: 13px;
     }
     .schedule button { height: 34px; padding-inline: 10px; font-size: 16px; }
@@ -704,6 +789,8 @@
       *::after {
         scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
       }
     }
 
@@ -895,17 +982,24 @@
       <section class="result-section" id="resultSection" aria-live="polite" hidden>
         <div class="share-grid" id="shareResults">
           <div class="share-item">
-            <span>男生原价</span>
-            <strong id="maleShare">—</strong>
-            <span>男生优惠价</span>
-            <strong id="maleDiscount">—</strong>
+            <span class="origin-label">男性原价</span>
+            <strong class="origin-price" id="maleShare">—</strong>
+            <span class="discount-label" data-discount-row>男性优惠价</span>
+            <strong class="discount-price" id="maleDiscount" data-discount-row>—</strong>
           </div>
           <div class="share-item">
-            <span>女生原价</span>
-            <strong id="femaleShare">—</strong>
-            <span>女生优惠价</span>
-            <strong id="femaleDiscount">—</strong>
+            <span class="origin-label">女性原价</span>
+            <strong class="origin-price" id="femaleShare">—</strong>
+            <span class="discount-label" data-discount-row>女性优惠价</span>
+            <strong class="discount-price" id="femaleDiscount" data-discount-row>—</strong>
           </div>
+        </div>
+        <div class="fee-total" id="feeTotal" hidden>
+          <span class="fee-total-heading">
+            <span class="fee-total-label">总费用</span>
+            <span class="fee-total-detail" id="feeBreakdown"></span>
+          </span>
+          <strong id="totalFee">—</strong>
         </div>
         <p class="result-note" id="resultNote" hidden></p>
       </section>
@@ -1071,7 +1165,7 @@
       "use strict";
 
       const COURT_RATE_PER_HOUR = 70 / 3;
-      const GENDER_GAP = 7;
+      const GENDER_GAP = 4;
       const FEMALE_CAP = 25;
       const COURTS = [11, 12, 13, 6, 7, 8, 1, 2, 3];
       const DEFAULT_START = 19 * 3600;
@@ -1272,6 +1366,10 @@
       const elements = {
         maleDiscount: document.querySelector("#maleDiscount"),
         femaleDiscount: document.querySelector("#femaleDiscount"),
+        discountNodes: Array.from(document.querySelectorAll("[data-discount-row]")),
+        feeTotal: document.querySelector("#feeTotal"),
+        feeBreakdown: document.querySelector("#feeBreakdown"),
+        totalFee: document.querySelector("#totalFee"),
         resultSection: document.querySelector("#resultSection"),
         shareResults: document.querySelector("#shareResults"),
         maleShare: document.querySelector("#maleShare"),
@@ -1460,6 +1558,7 @@
         if (validationError) {
           elements.resultSection.hidden = false;
           elements.shareResults.hidden = true;
+          elements.feeTotal.hidden = true;
           elements.resultNote.hidden = false;
           elements.resultNote.textContent = validationError;
           elements.formStatus.textContent = validationError;
@@ -1467,10 +1566,18 @@
           return;
         }
 
-        if (peopleCount <= 0 || result.total <= 0) {
-          elements.resultSection.hidden = true;
+        const hasTotal = result.total > 0;
+        elements.feeTotal.hidden = !hasTotal;
+        if (hasTotal) {
+          elements.feeBreakdown.textContent = `场地 ¥${formatWholeYuan(result.courtFee)} + 球 ¥${formatMoney(result.ballFee)}`;
+          elements.totalFee.textContent = "¥" + formatMoney(result.total);
+        }
+
+        if (peopleCount <= 0 || !hasTotal) {
+          elements.resultSection.hidden = !hasTotal;
+          elements.shareResults.hidden = true;
           elements.resultNote.hidden = true;
-          elements.formStatus.textContent = "";
+          elements.formStatus.textContent = hasTotal ? `总费用 ¥${formatMoney(result.total)}` : "";
           setOutput("");
           return;
         }
@@ -1487,12 +1594,17 @@
 
         elements.resultSection.hidden = false;
         elements.shareResults.hidden = false;
+        const effectiveCouponMale = Math.min(result.maleCount, Math.max(0, values.couponMale));
+        const effectiveCouponFemale = Math.min(result.femaleCount, Math.max(0, values.couponFemale));
+        const hasCoupon = effectiveCouponMale > 0 || effectiveCouponFemale > 0;
+        elements.shareResults.classList.toggle("has-discount", hasCoupon);
+        elements.discountNodes.forEach((node) => { node.hidden = !hasCoupon; });
         const shortfallNote = result.shortfall >= 0.005
-          ? `女生原价每人 ¥25 封顶，还差 ¥${formatMoney(result.shortfall)}。`
+          ? `女性原价每人 ¥25 封顶，还差 ¥${formatMoney(result.shortfall)}。`
           : "";
         elements.resultNote.hidden = !automatic && !shortfallNote;
         elements.resultNote.textContent = automatic
-          ? `女生原价每人 ¥25 封顶，女比男少 ¥${formatMoney(result.automaticGap)}。`
+          ? `女性原价每人 ¥25 封顶，女比男少 ¥${formatMoney(result.automaticGap)}。`
           : shortfallNote;
         for (const key of ["maleShare", "femaleShare", "maleDiscount", "femaleDiscount"]) {
           elements[key].textContent = result[key] === null ? "—" : "¥" + formatMoney(result[key]);
@@ -1509,7 +1621,7 @@
             saved[input.name] = input === gapInput ? configuredGap : input.value;
             return saved;
           }, {});
-          savedInputs.gapVersion = 2;
+          savedInputs.gapVersion = 3;
           localStorage.setItem(CACHE_KEY, JSON.stringify(savedInputs));
         } catch {
           // The calculator remains usable when browser storage is unavailable.
@@ -1542,7 +1654,8 @@
           }
 
           if (saved) {
-            if (!saved.gapVersion && Number(saved.genderGap) === 3.5) {
+            if ((!saved.gapVersion && Number(saved.genderGap) === 3.5)
+              || ((saved.gapVersion || 0) < 3 && Number(saved.genderGap) === 7)) {
               delete saved.genderGap;
             }
             if (!current && (!String(saved.ball1Price ?? "").trim() || Number(saved.ball1Price) === 11.3)) {
@@ -1612,18 +1725,34 @@
         ctx.scale(scale, scale);
         ctx.translate(padding - bounds.left, padding - bounds.top);
 
+        const feeTotalRect = elements.feeTotal.getBoundingClientRect();
+        if (!elements.feeTotal.hidden && feeTotalRect.width > 0) {
+          ctx.fillStyle = "#f4f6f5";
+          ctx.beginPath();
+          ctx.roundRect(feeTotalRect.x, feeTotalRect.y, feeTotalRect.width, feeTotalRect.height, 6);
+          ctx.fill();
+        }
+
         // 按页面实际位置绘制字段和价格，页面滚动时也能保留完整内容。
-        const fields = ".field > span:first-child, .wheel-viewport, input[type=number], .share-item > *, .result-note";
+        const fields = ".field > span:first-child, .wheel-viewport, input[type=number], .share-item > *, .fee-total-label, .fee-total-detail, #totalFee, .result-note";
         for (const node of summary.querySelectorAll(fields)) {
           const rect = node.getBoundingClientRect();
           if (!rect.width) continue;
           const style = getComputedStyle(node);
           const price = node.matches("input");
           const centered = node.matches(".wheel-viewport");
+          const isDiscountPrice = node.matches(".discount-price");
           if (price || centered) {
             ctx.strokeStyle = style.borderColor;
             ctx.beginPath();
             ctx.roundRect(rect.x + 0.5, rect.y + 0.5, rect.width - 1, rect.height - 1, 6);
+            ctx.stroke();
+          } else if (isDiscountPrice) {
+            ctx.fillStyle = "#fff1f0";
+            ctx.strokeStyle = "#ffc9c4";
+            ctx.beginPath();
+            ctx.roundRect(rect.x + 0.5, rect.y + 0.5, rect.width - 1, rect.height - 1, 6);
+            ctx.fill();
             ctx.stroke();
           }
 
@@ -1632,17 +1761,22 @@
           ctx.fillStyle = price && !node.value ? "#a5a5a5" : style.color;
           ctx.textBaseline = "middle";
           ctx.textAlign = centered ? "center" : right ? "right" : "left";
-          const x = centered ? rect.x + rect.width / 2 : right ? rect.right : rect.x;
+          const padRight = isDiscountPrice ? (parseFloat(style.paddingRight) || 0) : 0;
+          const x = centered ? rect.x + rect.width / 2 : right ? rect.right - padRight : rect.x;
           const label = price ? node.value || node.placeholder : node.textContent;
           ctx.fillText(label, x + (price ? 13 : 0), rect.y + rect.height / 2, rect.width - (price ? 20 : 0));
         }
 
         const result = elements.resultSection.getBoundingClientRect();
+        if (result.width > 0) {
+          ctx.fillStyle = getComputedStyle(elements.resultSection).borderTopColor;
+          ctx.fillRect(result.x, result.y, result.width, 1);
+        }
         const divider = elements.shareResults.lastElementChild.getBoundingClientRect();
-        ctx.fillStyle = getComputedStyle(elements.resultSection).borderTopColor;
-        ctx.fillRect(result.x, result.y, result.width, 1);
-        ctx.fillStyle = getComputedStyle(elements.shareResults.lastElementChild).borderLeftColor;
-        ctx.fillRect(divider.x, divider.y, 1, divider.height);
+        if (!elements.shareResults.hidden && divider.height > 0) {
+          ctx.fillStyle = getComputedStyle(elements.shareResults.lastElementChild).borderLeftColor;
+          ctx.fillRect(divider.x, divider.y, 1, divider.height);
+        }
 
         function preview() {
           const dialog = document.querySelector("#imagePreview");
@@ -2359,6 +2493,12 @@
         syncWheelDisplays();
         render();
       });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+        });
+      }
     })();
   </script>
 </body>

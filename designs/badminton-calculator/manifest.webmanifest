@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "羽毛球费用计算器",
+  "short_name": "羽毛球计算器",
+  "description": "紧凑的羽毛球场地与用球费用 AA 计算器。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
