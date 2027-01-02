@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "badminton-calculator-v2";
+const CACHE_NAME = "badminton-calculator-v3";
 const ASSETS = [
   "./",
   "./index.html",

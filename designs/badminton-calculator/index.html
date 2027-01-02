@@ -806,6 +806,7 @@
       box-shadow: 0 2px 7px #17393208, 0 0 0 1px #163d3126;
       overflow: hidden;
     }
+    #planner .plans-panel { overflow: visible }
     #planner .controls { background: #104739; color: white; padding: 14px 21px 12px; text-align: center }
     #planner .controls label { font-size: 14px; color: #d8efe4 }
     #planner .stepper { justify-content: space-between; margin: 3px 0 }
@@ -837,30 +838,52 @@
     #planner .heading { margin: 21px 2px 10px }
     #planner .hint, #planner .legend, #planner .columns { color: #62736d; font-size: 13px }
     #planner .columns, #planner .option {
-      display: grid; grid-template-columns: 40% 30% 30%; align-items: center;
+      display: grid; grid-template-columns: 38% 26% 36%; align-items: center;
       padding: 0 13px; text-align: center; width: 100%;
     }
     #planner .columns { height: 38px }
-    #planner .columns span:first-child, #planner .option span:first-child { text-align: left }
-    #planner .columns span:first-child { padding-left: 26px }
+    #planner .columns > span:first-child, #planner .option > span:first-child { text-align: left }
+    #planner .columns > span:first-child { padding-left: 26px }
     #planner .option {
       height: 54px; font-size: 14px;
+      padding: 0 11px;
+      border: 2px solid transparent;
       background: linear-gradient(#e9eeea,#e9eeea) top center / 92% 1px no-repeat;
+      background-origin: border-box;
     }
+    #planner .option:last-child { border-radius: 0 0 20px 20px }
     #planner .option b { font-size: 19px; margin-right: 3px }
     #planner .option.recommended { background: #e6f6df; color: #105a3d }
-    #planner .option[aria-pressed=true] { box-shadow: inset 0 0 0 2px #23825d; border-radius: 13px }
-    #planner .option span:first-child { display: flex; align-items: center; white-space: nowrap }
-    #planner .option span:first-child::before {
+    #planner .option[aria-pressed=true] { border-color: #23825d; border-radius: 13px }
+    #planner .option[aria-pressed=true]:not(.recommended) { background: white }
+    #planner .option[aria-pressed=true]:last-child { border-radius: 13px 13px 20px 20px }
+    #planner .option > span:first-child { display: flex; align-items: center; white-space: nowrap }
+    #planner .option > span:first-child::before {
       content: ""; width: 16px; height: 16px; margin-right: 9px;
       border: 1px solid #bfcac4; border-radius: 50%;
     }
-    #planner .option[aria-pressed=true] span:first-child::before {
+    #planner .option[aria-pressed=true] > span:first-child::before {
       background: #187753; border-color: #187753; box-shadow: inset 0 0 0 3px white;
     }
     #planner .option small {
       background: #186a49; color: white;
       border-radius: 6px; padding: 2px 6px; font-size: 11px; margin-left: 7px;
+    }
+    #planner .waiting { display: flex; justify-content: center; align-items: center }
+    #planner .waiting-value { position: relative; display: inline-flex; align-items: baseline }
+    #planner .no-rotate {
+      position: absolute;
+      left: calc(100% + 2px);
+      top: -6px;
+      padding: 1px 4px;
+      border: 1px solid #f2ba8c;
+      border-radius: 5px;
+      background: #fff3e6;
+      color: #b84a0e;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
     }
     #planner .legend { gap: 6px }
     #planner .legend i, #planner .bench i { width: 10px; height: 10px; border-radius: 50%; background: #ffb33d }
@@ -872,8 +895,11 @@
     #planner .bench { height: 26px; gap: 4px; justify-content: center }
     #planner figcaption { font-size: 12px; color: #53665f }
     @media (max-width: 355px) {
-      #planner .columns, #planner .option { padding-inline: 8px }
+      #planner .columns { padding-inline: 8px }
+      #planner .option { padding-inline: 6px }
       #planner .option small { margin-left: 4px; padding-inline: 4px }
+      #planner .waiting.has-warning { justify-content: flex-start; padding-left: 6px }
+      #planner .no-rotate { font-size: 9px; padding: 1px 3px; left: calc(100% + 1px); top: -7px }
     }
   </style>
 </head>
@@ -1111,7 +1137,7 @@
       <div class="heading">
         <h2>订场方案</h2><span class="hint">场均 4～8 人</span>
       </div>
-      <section class="panel" aria-label="选择订场方案">
+      <section class="panel plans-panel" aria-label="选择订场方案">
         <div class="columns"><span>订场数</span><span>场均人数</span><span>场边等待</span></div>
         <div id="options"></div>
       </section>
@@ -2017,11 +2043,12 @@
           for (let size = maxCourts; size >= minCourts; size--) {
             const average = Math.ceil(people * 10 / size) / 10;
             const waiting = people - 4 * size;
+            const warning = waiting < 4;
             const button = document.createElement('button');
             button.className = 'option';
             button.dataset.size = size;
             button.innerHTML = `<span><b>${size}</b>片</span>
-              <span><b>${average}</b>人</span><span><b>${waiting}</b>人</span>`;
+              <span><b>${average}</b>人</span><span class="waiting${warning ? ' has-warning' : ''}"><span class="waiting-value"><b>${waiting}</b>人${warning ? '<span class="no-rotate">无法轮换</span>' : ''}</span></span>`;
             if (size === recommended) {
               button.classList.add('recommended');
               const badge = document.createElement('small');
